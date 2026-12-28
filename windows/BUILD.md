@@ -29,3 +29,15 @@ The second command uses Inno Setup to sign setup and uninstall with SHA-256 and 
     ./windows/sign.ps1 -VerifyFile PATH_TO_EXE -Thumbprint EXPECTED_THUMBPRINT
 
 A hosted signer such as SignPath requires its own provider integration after approval. Use the provider's supported Inno Setup signing process. Verify the setup and installed uninstaller signatures, test with Smart App Control on, repeat the Windows workflow with updated artifact ID and hashes, then publish a separate release and checksum. A valid local chain alone cannot guarantee public trust or acceptance by every device policy.
+
+## Separate editions
+
+From a clean checkout with the prerequisites above, set CHITTI_STANDALONE=1 for the production build. Stage a new clean directory using these PowerShell commands.
+
+    python windows/stage.py runtime server --editions
+    work/pack/compiler/ISCC.exe /DEdition=Personal windows/installer.iss
+    work/pack/compiler/ISCC.exe /DEdition=Student windows/installer.iss
+
+These commands produce unsigned beta packages. The signing helper above currently targets the combined installer. Each edition embeds its own edition.txt marker for onboarding, profile location, Windows app identity, tray and settings. Rebuild checksums and update pinned asset IDs and digests in the Windows workflow before running it for new releases.
+
+The site directory contains static files only. Publish with git subtree push --prefix site origin gh-pages after checking the download links and screenshots.

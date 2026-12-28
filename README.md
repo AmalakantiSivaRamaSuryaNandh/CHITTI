@@ -1,5 +1,9 @@
 # CHITTI
 
+[**Website and illustrated setup guide**](https://amalakantisivaramasuryanandh.github.io/CHITTI/) · [Personal EXE](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases/download/v1.0.0-beta.1-editions/CHITTI-Personal-Setup-1.0.0-beta.1-x64.exe) · [Student EXE](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases/download/v1.0.0-beta.1-editions/CHITTI-Student-Setup-1.0.0-beta.1-x64.exe)
+
+Unsigned Windows x64 betas. Smart App Control may block installation. Keep protections enabled. Each edition has its own shortcuts, settings and data. You can switch tools within a profile or install both to keep records separate.
+
 [Open the VS Code setup and M1 recovery guide](docs/M1.md)
 
 **One space to think, plan & learn.**
@@ -30,7 +34,7 @@ This local, single-user beta includes **Personal** and **Student**. Switch in Se
 
 ### Windows 10/11 x64
 
-[**Download CHITTI Setup for Windows**](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases/download/v1.0.0-beta.1-windows/CHITTI-Setup-1.0.0-beta.1-x64.exe)
+[Original combined beta for Windows](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases/download/v1.0.0-beta.1-windows/CHITTI-Setup-1.0.0-beta.1-x64.exe)
 
 Run the EXE once. Setup installs for your Windows account and opens CHITTI. Node.js, Python and Qt are included. No separate runtime installation or administrator access is needed. The beta installer is unsigned and Windows may display a publisher warning or block it under application control. Keep your security settings in place and use the source version if blocked. Check its SHA-256 against the release checksum.
 

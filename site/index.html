@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHITTI — Personal & Student for Windows</title>
+<meta name="description" content="Choose CHITTI Personal or Student. Download the open-source desktop app, set up your own AI and meet the floating robot.">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><script defer src="site.js"></script>
+</head><body>
+<header><div class="wrap nav"><a class="brand" href="#"><img src="icon.svg" width="36" alt="">CHITTI</a>
+<nav><a href="#editions">Editions</a><a href="#install">Installation</a><a href="#connect">AI setup</a><a href="#faq">FAQ</a></nav>
+<div class="row"><button id="theme" aria-label="Change theme">◐</button><a class="github" href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI">GitHub ↗</a></div></div></header>
+<main>
+<section class="wrap hero">
+<div><div class="badge"><i></i> Windows x64 • Beta 1</div>
+<h1>One space to<br>think, plan <em>&amp; learn.</em></h1>
+<p>Meet CHITTI, your open-source AI teacher. Organize your day or study for an exam with a little robot that floats on your desktop.</p>
+<div class="row"><a class="cta" href="#editions">Choose your edition ↓</a><a href="#install">Setup guide →</a></div>
+</div>
+<div class="orbit"><span>Hi! I’m Chitti</span><img src="robot.svg" alt="CHITTI’s white space robot with teal eyes and orbit rings"></div>
+</section>
+<section class="wrap" id="editions"><small>01 / DOWNLOAD</small><h2>Choose your edition</h2>
+<p>Two independent Windows apps. Install either or both. Each keeps its own tasks, chats and provider settings.</p>
+<div class="cards"><article><div><h3><b>☼</b> Personal</h3>
+<p>Plan tasks, set reminders and run focus sessions. Track spending, update your goals and reflect in your journal.</p>
+<a class="cta" href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases/download/v1.0.0-beta.1-editions/CHITTI-Personal-Setup-1.0.0-beta.1-x64.exe">↓ Download Personal</a>
+<a class="hash" href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases/download/v1.0.0-beta.1-editions/CHITTI-Personal-Setup-1.0.0-beta.1-x64.exe.sha256">SHA-256</a></div>
+<button class="zoom"><img src="Personal.png" alt="Enlarge Personal dashboard screenshot"></button></article><article><div><h3><b>✧</b> Student</h3>
+<p>Track your syllabus, record marks and calculate what you need on your next exam. Generate quizzes and flashcards with AI.</p>
+<a class="cta" href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases/download/v1.0.0-beta.1-editions/CHITTI-Student-Setup-1.0.0-beta.1-x64.exe">↓ Download Student</a>
+<a class="hash" href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases/download/v1.0.0-beta.1-editions/CHITTI-Student-Setup-1.0.0-beta.1-x64.exe.sha256">SHA-256</a></div>
+<button class="zoom"><img src="Student.png" alt="Enlarge Student dashboard screenshot"></button></article></div>
+<aside><strong>Unsigned Windows beta</strong> · Windows 10/11 x64. Node.js, Python and Qt included. Smart App Control may block these installers. Keep protections on. If blocked, use the <a href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI#readme">source setup</a> or wait for a signed release.</aside></section>
+<section class="wrap" id="install"><small>02 / QUICK START</small><h2>From download to desktop</h2>
+<div class="row switches"><button class="tab" aria-pressed="true">Personal</button><button class="tab" aria-pressed="false">Student</button></div>
+<div class="guide"><ol><li><strong>Run the installer</strong><p>Open Downloads and double-click <code id="filename">CHITTI-Personal-Setup-1.0.0-beta.1-x64.exe</code>. Setup creates a shortcut and opens the app.</p></li>
+<li><strong>Make it yours</strong><p>Enter your name, check the selected edition and click Get started. Create your first task without connecting AI.</p></li>
+<li><strong>Meet the mini robot</strong><p>Drag it anywhere. Click to open tasks, reminders, the timer and chat. Use the tray menu to exit, or choose Open in browser in the desktop window.</p></li></ol>
+<button class="zoom"><img id="welcome" src="welcome-Personal.png" alt="Enlarge first launch setup"></button></div></section>
+<section class="wrap" id="connect"><small>03 / CONNECT AI</small><h2>Chat with your own model</h2>
+<div class="guide"><button class="zoom"><img id="providers" src="providers-Personal.png" alt="Enlarge provider settings"></button>
+<div><h3>Choose a provider in CHITTI</h3>
+<p>Open Settings → Providers. Click Add, select your model and save. Test the connection and make it the default.</p>
+<details open><summary>Local · Ollama</summary><p>Install <a href="https://ollama.com/download/windows">Ollama</a> separately. Download a model in PowerShell, then select its name in CHITTI. Keep Ollama running.</p><button class="copy" data-copy="ollama pull llama3.2">ollama pull llama3.2 ⧉</button></details>
+<details><summary>Cloud · Bring your own key</summary><p>Choose OpenAI, Anthropic, Gemini or a compatible endpoint. Enter credentials only in the installed app. A remote provider receives prompts and relevant workspace context. Usage charges may apply.</p></details></div></div>
+<div class="guide"><div><h3>Ask from the robot or Chat</h3><p>Open the floating panel and type in “Ask Chitti anything…” or open Chat for saved conversations. Copy a prompt to try in the app.</p>
+<button class="copy" data-copy="Plan my day around my three most important tasks.">Plan my day ⧉</button>
+<button class="copy" data-copy="Quiz me on my syllabus, one question at a time.">Quiz me ⧉</button>
+<span id="status" role="status"></span></div><button class="zoom"><img src="chat.png" alt="Enlarge a real Ollama chat in CHITTI"></button></div></section>
+<section class="wrap" id="faq"><small>04 / HELP</small><h2>Common questions</h2>
+<details><summary>Where are my records?</summary><p>In your Windows profile under <code>%LOCALAPPDATA%\CHITTI Personal\Data</code> or <code>%LOCALAPPDATA%\CHITTI Student\Data</code>. Use Settings to export a backup before changing installations. The original combined beta uses its own folder.</p></details>
+<details><summary>Can I switch editions?</summary><p>Yes. Settings → Edition switches tools within that installation. It does not move records between the two apps. Use separate installations to keep profiles apart.</p></details>
+<details><summary>Why isn’t chat responding?</summary><p>Check that the app has a default provider, the model name is correct and your connection test succeeds. For local AI, confirm the model appears in <code>ollama list</code>. This website is a guide. Live AI runs through the installed app.</p></details>
+<details><summary>How do I update or uninstall?</summary><p>Export a backup, exit via the tray, then run the matching installer to update. To uninstall, use Windows Settings → Apps. Your local profile remains on disk.</p></details></section>
+</main><footer class="wrap">CHITTI · Built by Amalakanti Siva Rama Surya Nandh · <a href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/issues">Report an issue ↗</a></footer>
+<div id="helper" hidden><strong>CHITTI guide</strong><p>What would you like to do?</p><a href="#editions">Compare downloads →</a><a href="#install">Install CHITTI →</a><a href="#connect">Connect a model →</a><a href="#faq">Troubleshoot →</a></div>
+<button id="mini" aria-label="Toggle CHITTI guide" aria-expanded="false" aria-controls="helper"><img src="robot.svg" alt=""></button>
+<dialog><button aria-label="Close preview">×</button><img alt="App preview"></dialog>
+</body></html>
