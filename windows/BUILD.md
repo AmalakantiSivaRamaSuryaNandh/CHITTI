@@ -1,0 +1,17 @@
+# CHITTI for Windows x64
+
+The installer includes a production Next.js server, Node.js 22.23.2, Python 3.12.10, Qt 6.9.3, Prisma's Windows engine and local training libraries. It uses a private loopback port and a per-user database at %LOCALAPPDATA%\CHITTI\Data\chitti.db. This profile is separate from source checkouts. To transfer records, export JSON in the old app and use Restore backup in the new one. Re-enter provider keys after import.
+
+Exit via the tray before reinstalling or uninstalling. Windows Settings → Apps removes the program. Records and recovery snapshots remain in the data directory. A local model or remote provider is optional. Ollama, model weights and Tesseract OCR are separate downloads. For optional training, put tokenizer.json and model.safetensors under %LOCALAPPDATA%\CHITTI\Data\models\smol.
+
+## Rebuild
+
+Use a clean checkout on Windows x64, PowerShell, Node 22, Python 3.12 and Inno Setup 6.5.4. Use only trusted runtimes. Verify the publisher signatures and package checksums. Do not reuse a staging directory containing user data.
+
+1. Run npm ci and npm run setup. Set CHITTI_STANDALONE to 1 for npm run build. The normal browser build is unaffected.
+2. Under work/pack unpack the official Python 3.12.10 Windows embeddable x64 distribution into python. Save the matching Node LICENSE as node-license.txt and the Qt LGPL-3.0-only and GPL-3.0-only license texts as LGPL-3.0.txt and GPL-3.0.txt.
+3. Install the PySide6 wheels with python -m pip install --only-binary=:all: --target desktop/webengine -r desktop/requirements.txt. Install numpy==2.2.6 and tokenizers==0.21.4 with --only-binary=:all: --no-compile --no-deps --target work/pack/extra. Training uses the local tokenizer only.
+4. Run python windows/stage.py runtime server. Review work/pack/payload, including licenses. Compile windows/installer.iss with ISCC. The installer is written under work/pack.
+5. For tests use a disposable Windows profile. Install silently with /VERYSILENT /NORESTART /DIR pointing to a fresh directory. Set CHITTI_TEST_HOME to an empty folder under work. Use only the Windows system directories on PATH and run the installed runtime/python.exe -B with the absolute path to windows/smoke.py. The smoke test uses the local Edge browser, installed Ollama llama3.2 model and the checkout's Playwright driver. Repeat with --again to verify persistence, then uninstall the test copy. Verify SHA-256 after upload.
+
+The installer is unsigned unless a distributor adds code signing. Never advise users to disable their Windows protections.

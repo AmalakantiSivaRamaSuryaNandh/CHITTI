@@ -1,0 +1,10 @@
+CHITTI 1.0.0 Beta 1 • Windows x64
+Copyright Amalakanti Siva Rama Surya Nandh. CHITTI source is licensed under Apache 2.0.
+https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI
+
+This distribution bundles Node.js, CPython, Prisma and the JavaScript packages listed in the accompanying third-party notices. AI model weights and API keys are not bundled.
+PySide6, Shiboken and the Qt libraries are distributed separately as dynamic libraries under LGPLv3 where applicable. You may replace them with compatible versions. Nothing here restricts debugging or reverse engineering for the purpose of modifying these components. See the LGPL and GPL texts in licenses. Matching Qt and PySide sources:
+https://download.qt.io/archive/qt/6.9/6.9.3/single/
+https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.9.3-src/
+Qt WebEngine uses Chromium. View third-party credits in the distribution notices.
+Python licensing is in runtime/LICENSE.txt. NumPy includes its own dependency notices. Hugging Face Tokenizers is Apache 2.0 licensed.

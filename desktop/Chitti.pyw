@@ -30,7 +30,7 @@ def logo_pixmap():
     QSvgRenderer(str(HERE.parent/"app"/"icon.svg")).render(paint)
     paint.end()
     return image
-URL = "http://127.0.0.1:3000"
+from bundled import BUNDLED,URL
 FLAGS = Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.NoDropShadowWindowHint
 mono = time.monotonic
 
@@ -615,9 +615,20 @@ if __name__=="__main__":
     icon = QIcon(str(HERE / "chitti.ico"))
     app.setWindowIcon(icon if not icon.isNull() else QIcon(logo_pixmap()))
     app.setQuitOnLastWindowClosed(False)
-    lock=QLockFile(str(Path(QStandardPaths.writableLocation(QStandardPaths.TempLocation))/"chitti-robot.lock"))
+    instance="CHITTI-Installed-v1" if BUNDLED else "CHITTI-Workspace-v1"
+    lock=QLockFile(str(Path(QStandardPaths.writableLocation(QStandardPaths.TempLocation))/(instance+".lock")))
     if lock.tryLock(100):
-        ensure_server()
+        if BUNDLED:
+            import bundled
+            from PySide6.QtWidgets import QMessageBox
+            ctypes.windll.kernel32.CreateMutexW(None,False,"CHITTI.Desktop.Running")
+            try:
+                service=bundled.start(app)
+            except Exception:
+                QMessageBox.critical(None,"CHITTI","Could not open the local database or server. Check free space and file permissions. Your data was not reset.")
+                sys.exit(1)
+        else:
+            ensure_server()
         robot=Robot()
         channel=QLocalServer()
         def reopen():
@@ -625,10 +636,10 @@ if __name__=="__main__":
             client.close()
             robot.show_workspace()
         channel.newConnection.connect(reopen)
-        channel.listen("CHITTI-Workspace-v1")
+        channel.listen(instance)
         if "--robot" not in sys.argv: robot.show_workspace()
         sys.exit(app.exec())
     elif "--robot" not in sys.argv:
         client=QLocalSocket()
-        client.connectToServer("CHITTI-Workspace-v1")
+        client.connectToServer(instance)
         client.waitForConnected(1000)

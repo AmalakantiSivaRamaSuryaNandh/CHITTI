@@ -1,4 +1,5 @@
 export default {
+  ...(process.env.CHITTI_STANDALONE==="1"?{output:"standalone"}:{}),
   distDir: process.env.CHITTI_TEST_DIR || ".next",
   outputFileTracingRoot: process.cwd(),
   serverExternalPackages: ["pdf-parse", "@prisma/client"],

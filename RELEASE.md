@@ -2,7 +2,11 @@
 
 Personal and Student are available together. Pick one on first launch and switch in Settings. Shared tasks and chat history stay on the same machine.
 
-**Windows desktop** — Install Node.js 22 and Python 3.12, extract the source ZIP to a new writable folder, run Setup Windows.cmd once, then Start CHITTI.cmd. Internet is required during setup. This beta includes setup scripts, not a signed standalone executable.
+**Windows 10/11 x64** — [Download the one-click installer](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases/download/v1.0.0-beta.1-windows/CHITTI-Setup-1.0.0-beta.1-x64.exe). Run it once. It installs under your Windows account and opens CHITTI with Node.js, Python and Qt included. This beta EXE is unsigned. Windows Smart App Control and managed devices may block it. If blocked, use the source version or wait for a signed release. Do not disable security protections. Verify its SHA-256 against the matching checksum. Exit via the tray before reinstalling.
+
+The installed app uses its own local profile. Use JSON export and Restore backup to transfer older records. Uninstall keeps your records in `%LOCALAPPDATA%\CHITTI\Data`. Use Open in browser inside the desktop app for the same workspace.
+
+**[Original source beta](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases/tag/v1.0.0-beta.1)** — For development only. It requires Node.js 22 and Python 3.12. The EXE above is the simpler Windows installation.
 
 **Browser** — With Node.js 22 and Python 3.12 installed, run npm ci, npm run setup, npm run build and npm start in order. Open http://127.0.0.1:3000.
 

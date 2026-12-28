@@ -11,6 +11,7 @@ export async function GET() {
       {
         version: 1,
         status: "ready",
+        instance: process.env.CHITTI_INSTANCE,
         database: "connected",
         configured,
         ms: Math.round(performance.now() - start),

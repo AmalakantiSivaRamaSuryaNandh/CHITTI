@@ -10,11 +10,11 @@ from PySide6.QtWebEngineCore import QWebEnginePage,QWebEngineProfile
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
 ROOT=Path(__file__).resolve().parent.parent
-URL="http://127.0.0.1:3000"
+from bundled import PORT,URL
 
 def online():
     try:
-        with socket.create_connection(("127.0.0.1",3000),timeout=.15):
+        with socket.create_connection(("127.0.0.1",PORT),timeout=.15):
             return True
     except OSError:
         return False
@@ -29,13 +29,13 @@ def ensure_server():
 
 class LocalPage(QWebEnginePage):
     def javaScriptConsoleMessage(self,level,message,line,source):
-        if self.url().scheme()!="http" or self.url().host()!="127.0.0.1" or self.url().port()!=3000:return
+        if self.url().scheme()!="http" or self.url().host()!="127.0.0.1" or self.url().port()!=PORT:return
         if message=="chitti:panel":self.shell.robot.toggle()
         elif message in ("chitti:light","chitti:dark","chitti:system"):
             self.shell.robot.panel.apply_theme(message.split(":")[1],False)
 
     def acceptNavigationRequest(self,url,kind,main):
-        if url.scheme()=="http" and url.host()=="127.0.0.1" and url.port()==3000:
+        if url.scheme()=="http" and url.host()=="127.0.0.1" and url.port()==PORT:
             return True
         if main and kind==QWebEnginePage.NavigationTypeLinkClicked and url.scheme() in ("https","http"):
             QDesktopServices.openUrl(url)

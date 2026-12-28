@@ -8,7 +8,7 @@ sys.path.insert(0,str(root/"ai/vendor"))
 import numpy as np
 from tokenizers import Tokenizer
 
-folder=root/"work/smol"
+folder=Path(os.environ.get("CHITTI_MODELS",root/"work/smol"))
 tokenizer=Tokenizer.from_file(str(folder/"tokenizer.json"))
 file=folder/"model.safetensors"
 with file.open("rb") as f:

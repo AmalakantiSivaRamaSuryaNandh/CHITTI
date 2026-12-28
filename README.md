@@ -28,11 +28,15 @@ A plan can depend on tasks, spending, deadlines and exam results scattered acros
 
 This local, single-user beta includes **Personal** and **Student**. Switch in Settings → Profile & edition. Teacher, Institution and Company are planned. There is no hosted account or mobile app. You can use tasks, manual study tracking and personal tools without a model.
 
-### Windows desktop
+### Windows 10/11 x64
 
-1. Install [Node.js 22 LTS](https://nodejs.org/) and [Python 3.12](https://www.python.org/downloads/) with Python on PATH. Use a short, writable folder outside synced storage.
-2. [Download the release](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases), extract it fully and run **Setup Windows.cmd** once. Setup needs internet and installs npm and Qt dependencies, prepares SQLite and builds the app. This is a source release with setup scripts.
-3. Run **Start CHITTI.cmd**. Click the robot to open its panel, drag it to move it, or open the workspace from the tray. Close the main window to keep the robot running. The local server can remain active after exit.
+[**Download CHITTI Setup for Windows**](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases/download/v1.0.0-beta.1-windows/CHITTI-Setup-1.0.0-beta.1-x64.exe)
+
+Run the EXE once. Setup installs for your Windows account and opens CHITTI. Node.js, Python and Qt are included. No separate runtime installation or administrator access is needed. The beta installer is unsigned and Windows may display a publisher warning or block it under application control. Keep your security settings in place and use the source version if blocked. Check its SHA-256 against the release checksum.
+
+Choose Personal or Student. Click the robot to open its panel, drag it to move it, or open the workspace from the tray. Use **Open in browser** for the same data. Exit from the tray before reinstalling. The installed app keeps its own records in `%LOCALAPPDATA%\CHITTI\Data`. To move from the source version, export your JSON first and choose **Restore backup** in the installed app. Re-enter provider credentials after import. Removing the program leaves this data on your computer.
+
+AI remains optional. Ollama, provider access, model weights and Tesseract are separate. [Windows build and test instructions](windows/BUILD.md).
 
 ### Browser and VS Code
 
