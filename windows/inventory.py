@@ -54,6 +54,11 @@ for folder in (qt, pack / "extra"):
 if len(wheels) != 5:
     sys.exit(f"Review wheel list before shipping: {len(wheels)} distributions")
 write("python.json", wheels)
+for required in ("runtime/LICENSE.txt", "licenses/node-license.txt", "licenses/GPL-3.0.txt",
+                 "licenses/LGPL-3.0.txt", "LICENSE", "NOTICE.txt", "NOTICE", "THIRD_PARTY_NOTICES.md"):
+    notice = payload / required
+    if not notice.is_file() or not notice.stat().st_size:
+        sys.exit(f"Missing release notice: {required}")
 (report / "npm-licenses.txt").write_text("\n".join(sorted(licenses)) + "\n", encoding="utf8")
 write("native.json", [
     {"path": p.relative_to(payload).as_posix(), "sha256": digest(p)}

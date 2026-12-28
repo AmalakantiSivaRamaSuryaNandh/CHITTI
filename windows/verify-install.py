@@ -12,7 +12,7 @@ faulthandler.dump_traceback_later(120,exit=True)
 print("Loading packaged Qt",flush=True)
 import bundled,workspace
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication,QMessageBox
+from PySide6.QtWidgets import QMessageBox
 from PySide6.QtTest import QTest
 assert bundled.BUNDLED
 show_native=workspace.Workspace.showNormal
@@ -55,6 +55,39 @@ def run(view):
             assert request('/api/export')['user'][0]['edition']==(getattr(bundled,"EDITION","").upper() or 'STUDENT')
             print('PASS native onboarding and browser API',flush=True)
             request('/api/companion',{"title":"Verify installed task"})
+        edition=getattr(bundled,"EDITION","") or "Student"
+        personal=edition=="Personal"
+        view.navigate("/personal/goals" if personal else "/student/syllabus")
+        wait("Add goal" if personal else "Save syllabus")
+        if "--again" not in sys.argv:
+            QTest.qWait(1100)
+            fields={"title":"Finish portfolio"} if personal else {"subject":"Mechanics","topics":"Motion: Velocity"}
+            js("""(function(values){
+              let form
+              for(const [name,value] of Object.entries(values)){
+                const el=document.querySelector('[name="'+name+'"]')
+                form=el.form
+                Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set.call(el,value)
+                el.dispatchEvent(new Event('input',{bubbles:true}))
+              }
+              form.requestSubmit()
+            })("""+json.dumps(fields)+")")
+        wait("Finish portfolio" if personal else "Velocity")
+        data=request('/api/export')
+        assert len(data["goals" if personal else "subjects"])==1
+        assert len(data["subjects" if personal else "goals"])==0
+        if (root/"licenses/inventory/python.json").exists():
+            view.navigate("/settings/providers")
+            wait("Privacy and AI memory")
+            assert js("document.querySelector('input[name=journal]').checked") is False
+        print("PASS",edition,"workspace, persistence and privacy defaults",flush=True)
+        pages = ([("/personal/finance","Transactions"),("/personal/journal","Daily check-in")] if personal else
+                 [("/student/marks","New exam"),("/student/predictor","Grade predictor"),
+                  ("/student/material","Study material"),("/student/practice","Practice history")])
+        for path,heading in pages:
+            view.navigate(path)
+            wait(heading)
+        print("PASS",edition,"edition routes",flush=True)
         view.navigate('/tasks')
         wait('Verify installed task')
         assert len(request('/api/companion'))==1

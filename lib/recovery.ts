@@ -24,7 +24,9 @@ export function audit(event: string) {
       [...lines, new Date().toISOString() + " " + event].join("\n"),
       { mode: 0o600 },
     );
-  } catch {}
+  } catch {
+    // A failed event write must not interrupt recovery. Never log user data.
+  }
 }
 export function events() {
   try {

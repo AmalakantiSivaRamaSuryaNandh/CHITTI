@@ -1,3 +1,4 @@
+import animate from "tailwindcss-animate";
 import type { Config } from "tailwindcss";
 const palette = [
   "border",
@@ -26,5 +27,5 @@ export default {
       borderRadius: { lg: "1rem", md: ".7rem", sm: ".5rem" },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [animate],
 } satisfies Config;

@@ -23,6 +23,8 @@ python windows/stage.py runtime server --editions
 New-Item -ItemType Directory -Path "$pack/inventory" | Out-Null
 npm sbom --sbom-format=cyclonedx --package-lock-only --omit=dev | Set-Content -Encoding utf8 "$pack/inventory/npm.cdx.json"
 python windows/inventory.py
+Copy-Item "$pack/editions/THIRD_PARTY_NOTICES.md" "$pack/inventory/"
+Copy-Item "$pack/editions/NOTICE.txt" "$pack/inventory/"
 foreach ($ed in 'Personal','Student') {
     & "$pack\compiler\ISCC.exe" /Q "/DEdition=$ed" windows/installer.iss
     $exe = Get-Item "$pack\CHITTI-$ed-Setup-1.0.0-beta.1-x64.exe"
