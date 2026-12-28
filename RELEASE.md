@@ -1,5 +1,8 @@
 # CHITTI 1.0.0 Beta 1
 
+[Privacy policy](https://amalakantisivaramasuryanandh.github.io/CHITTI/privacy.html) · [Code signing policy](https://amalakantisivaramasuryanandh.github.io/CHITTI/code-signing.html) · [Windows builds and tests](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/actions/workflows/build-editions.yml)
+
+
 Personal and Student are available together. Pick one on first launch and switch in Settings. Shared tasks and chat history stay on the same machine.
 
 **Windows 10/11 x64** — [Download the one-click installer](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases/download/v1.0.0-beta.1-windows/CHITTI-Setup-1.0.0-beta.1-x64.exe). Run it once. It installs under your Windows account and opens CHITTI with Node.js, Python and Qt included. This beta EXE is unsigned. Windows Smart App Control and managed devices may block it. If blocked, use the source version or wait for a signed release. Do not disable security protections. Verify its SHA-256 against the matching checksum. Exit via the tray before reinstalling.

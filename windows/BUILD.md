@@ -30,6 +30,15 @@ The second command uses Inno Setup to sign setup and uninstall with SHA-256 and 
 
 A hosted signer such as SignPath requires its own provider integration after approval. Use the provider's supported Inno Setup signing process. Verify the setup and installed uninstaller signatures, test with Smart App Control on, repeat the Windows workflow with updated artifact ID and hashes, then publish a separate release and checksum. A valid local chain alone cannot guarantee public trust or acceptance by every device policy.
 
+## GitHub Actions builds
+
+Open [Build and test Windows editions](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/actions/workflows/build-editions.yml) and select Run workflow for a reviewed commit on main. Pushes to main with code changes also trigger it. The workflow needs read access only. It does not sign, publish or replace any release.
+
+1. Check the source revision. The Windows build job installs locked npm dependencies, sets up SQLite, runs tests, and builds the standalone app. The packaging script checks compiler and embedded Python hashes, installs pinned native wheels, and compiles both Inno Setup files.
+2. Download Windows-installers from the run summary within 14 days. Check both SHA-256 values against the build summary. A failed test invalidates the candidate even if artifacts are available.
+3. Inspect both test jobs. Separate clean Windows hosts verify checksums, install each EXE, check edition selection, create and back up a task, toggle the floating panel, exit through the tray, reinstall, verify saved data and uninstall. Only Windows directories remain on PATH during app tests.
+4. After signing approval, integrate the signing provider and repeat verification against the final signed files before releasing. The separate windows-installer.yml workflow tests specific historical download assets and does not compile from source.
+
 ## Separate editions
 
 From a clean checkout with the prerequisites above, set CHITTI_STANDALONE=1 for the production build. Stage a new clean directory using these PowerShell commands.
