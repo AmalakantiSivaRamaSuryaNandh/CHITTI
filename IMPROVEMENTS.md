@@ -1,6 +1,6 @@
 # CHITTI improvement tracker
 
-**64 checked items out of 265 planned slots.** The checklist supplied 255 descriptions. Category 24 reserves ten unspecified items. Checked items reflect repository settings, implementation or documented evidence in this branch. Open items include partial implementations and items still awaiting validation. This count is not a security or commercial readiness score.
+**69 checked items out of 265 planned slots.** The checklist supplied 255 descriptions. Category 24 reserves ten unspecified items. Checked items reflect repository settings, implementation or documented evidence in this branch. Open items include partial implementations and items still awaiting validation. This count is not a security or commercial readiness score.
 
 ## Release priorities
 
@@ -11,25 +11,27 @@
 
 ## Evidence and limits
 
+- [Phase 2 checks](CONTRIBUTING.md#phase-2-checks) include 27 library tests, a targeted accessibility smoke test and [Windows tests for each edition](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/actions/runs/52404057739). The release checks use disposable records. Provider outage tests use simulated failures. Installer signatures and review of third-party redistribution terms are pending.
+
 - GitHub reported secret scanning, push protection, private reporting and Dependabot security updates enabled. Main requires the GitHub Actions verify check, an up-to-date pull request and resolved conversations. It blocks deletion and force pushes. A second reviewer is not required for this solo project.
 - Six branches were checked before opening this review. Main contained the history of release/edition-build and release/editions (both d38b0ce), release/personal-student-beta-1 (79e5550) and release/windows-beta-1 (ca105be). The gh-pages branch publishes the site. All six were retained.
 - [Earlier installer tests](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/actions/runs/52392551108) exercised installation, profile persistence on a same-version reinstall and uninstall. [Current Windows run](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/actions/runs/52401285421) checks this branch's source build and inventories. Neither is a cross-version upgrade test.
 - Contact masking is approximate. A loopback endpoint can forward data. The content security policy currently limits forms, frames, plugins and base URLs. Further hardening, backup encryption, audit work, legal clearance and trusted signing are open.
 
-## 1. Source quality (1/10)
+## 1. Source quality (3/10)
 
 [Evidence](tsconfig.json)
 
 - [ ] Remove duplicate code
 - [ ] Remove unused dependencies and functions
 - [x] Enable strict TypeScript checks
-- [ ] Add ESLint and Ruff
+- [x] Add ESLint and Ruff
 - [ ] Standardize naming
 - [ ] Improve modularity
 - [ ] Introduce service and repository layers
 - [ ] Improve error handling
 - [ ] Standardize logging
-- [ ] Add pre-commit checks
+- [x] Add pre-commit checks
 
 ## 2. Application security (5/12)
 
@@ -278,7 +280,7 @@
 - [ ] Job limits
 - [ ] Performance regression benchmarks
 
-## 19. Quality assurance (5/12)
+## 19. Quality assurance (7/12)
 
 [Evidence](tests/privacy.test.ts)
 
@@ -286,21 +288,21 @@
 - [ ] API integration tests
 - [x] End-to-end tests
 - [ ] Security regression tests
-- [ ] Accessibility tests
+- [x] Accessibility tests
 - [x] Migration tests
 - [x] Backup and restore tests
 - [x] Installer lifecycle tests
 - [ ] AI evaluation tests
-- [ ] Provider outages
+- [x] Provider outages
 - [ ] Publish coverage
 - [ ] Release acceptance automation
 
-## 20. DevOps (4/10)
+## 20. DevOps (5/10)
 
 [Evidence](.github/workflows/build-editions.yml)
 
 - [x] Automate builds
-- [ ] Automate linting
+- [x] Automate linting
 - [x] Automate dependency scanning
 - [ ] Automate license scanning
 - [x] Pin CI actions

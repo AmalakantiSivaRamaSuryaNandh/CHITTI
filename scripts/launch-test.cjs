@@ -176,7 +176,14 @@ const origin = "http://127.0.0.1:" + (offline ? 3276 : 3274);
     });
     if (!summary.ok() || !(await summary.json()).content?.markdown)
       throw Error("Study summary failed");
-    console.log("PASS generated study summary");
+    const stored = await (await p.request.get(origin + "/api/export")).json();
+    assert(
+      stored.subjects[0].materials.some(
+        (item) =>
+          item.type === "SUMMARY" && item.content.markdown.trim().length > 0,
+      ),
+    );
+    console.log("PASS generated study summary saved");
   } finally {
     await browser.close();
   }

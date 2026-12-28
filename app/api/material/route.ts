@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     });
     const instructions = {
       SUMMARY:
-        'Write a concise Markdown study summary with examples in {"markdown":"..."}',
+        "Return a JSON object with one markdown field. Write a three-sentence study summary with one concrete example. Use one short paragraph without line breaks or LaTeX",
       QA: 'Write an array of 5 explanatory {"question":"...","answer":"..."} objects',
       FLASHCARDS:
         'Write an array of 8 short recall flashcards as {"question":"...","answer":"..."} objects',

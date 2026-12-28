@@ -44,9 +44,12 @@ Open [Build and test Windows editions](https://github.com/AmalakantiSivaRamaSury
 From a clean checkout with the prerequisites above, set CHITTI_STANDALONE=1 for the production build. Stage a new clean directory using these PowerShell commands.
 
     python windows/stage.py runtime server --editions
+    New-Item -ItemType Directory -Path work/pack/inventory -Force
+    npm sbom --sbom-format=cyclonedx --package-lock-only --omit=dev | Set-Content -Encoding utf8 work/pack/inventory/npm.cdx.json
+    python windows/inventory.py
     work/pack/compiler/ISCC.exe /DEdition=Personal windows/installer.iss
     work/pack/compiler/ISCC.exe /DEdition=Student windows/installer.iss
 
-These commands produce unsigned beta packages. The signing helper above currently targets the combined installer. Each edition embeds its own edition.txt marker for onboarding, profile location, Windows app identity, tray and settings. Rebuild checksums and update pinned asset IDs and digests in the Windows workflow before running it for new releases.
+These commands produce unsigned beta packages. Supply -Edition Personal or -Edition Student to windows/sign.ps1 for these packages. Omitting -Edition targets the combined installer. Each signed build must use a reviewed payload with notices and inventory. The signing helper still requires a trusted provider identity. Each edition embeds its own edition.txt marker for onboarding, profile location, Windows app identity, tray and settings. Rebuild checksums and update pinned asset IDs and digests in the Windows workflow before running it for new releases.
 
 The site directory contains static files only. Publish with git subtree push --prefix site origin gh-pages after checking the download links and screenshots.
