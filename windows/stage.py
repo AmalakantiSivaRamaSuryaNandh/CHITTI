@@ -45,7 +45,7 @@ def server():
     standalone=src/'.next/standalone'
     if not (standalone/'server.js').is_file():raise RuntimeError("Build with CHITTI_STANDALONE=1 first.")
     for path in ['.next','node_modules']:
-        tree(standalone/path,path,('cache','trace','.env','work','.git'))
+        tree(standalone/path,path,('.env','work','.git'))
     for name in ['package.json','server.js']:cp(standalone/name,name)
     tree(src/'.next/static','.next/static')
     tree(src/'node_modules/pdf-parse/lib','node_modules/pdf-parse/lib')

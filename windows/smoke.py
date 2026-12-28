@@ -43,6 +43,10 @@ def run(view):
         wait("Smoke test task")
         view.navigate("/settings/recovery")
         wait("Back up now")
+        wait("tasks ·")
+        for _ in range(100):
+            if js("!!Array.from(document.querySelectorAll('button')).find(x=>x.innerText==='Back up now'&&!x.disabled)"):break
+            QTest.qWait(150)
         js("Array.from(document.querySelectorAll('button')).find(x=>x.innerText==='Back up now').click()")
         wait("Backup saved")
         view.robot.toggle()

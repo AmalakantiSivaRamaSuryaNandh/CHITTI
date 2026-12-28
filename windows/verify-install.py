@@ -41,7 +41,7 @@ def run(view):
         assert request('/api/v1/health')['database']=='connected'
         if "--again" not in sys.argv:
             wait("Get started")
-            QTest.qWait(1500)
+            QTest.qWait(3000)
             js("""var el=document.querySelector('input[name=name]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,'QA Student');el.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('input[value=STUDENT]').click()""")
             QTest.qWait(400)
             js("document.querySelector('form').requestSubmit()")
