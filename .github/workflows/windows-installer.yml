@@ -7,13 +7,13 @@ on:
 permissions:
   contents: read
 jobs:
-  install:
+  fetch:
+    # Only this isolated job may read the private draft. No checkout or installer execution.
+    permissions:
+      contents: write
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - name: Fetch pinned release artifact
         env:
           GH_TOKEN: ${{ github.token }}
@@ -23,10 +23,31 @@ jobs:
           $headers=@{Authorization="Bearer $env:GH_TOKEN";Accept="application/octet-stream"}
           Invoke-WebRequest "https://api.github.com/repos/${{ github.repository }}/releases/assets/959965911" -Headers $headers -OutFile $path
           if ((Get-FileHash $path).Hash -ne '769997d8075b11d02b0f875cbfdb05c2f7ca871a7a92076ac83c8b06d8e2cce6') {throw 'Installer digest mismatch'}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-qa
+          path: ${{ runner.temp }}/CHITTI-setup.exe
+          retention-days: 1
+          compression-level: 0
+  install:
+    needs: fetch
+    permissions:
+      contents: read
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-qa
+          path: ${{ runner.temp }}
       - name: Install, open, verify data, reinstall and uninstall without global runtimes
         run: |
           $ErrorActionPreference='Stop'
           $file=Join-Path $env:RUNNER_TEMP 'CHITTI-setup.exe'
+          if ((Get-FileHash $file).Hash -ne '769997d8075b11d02b0f875cbfdb05c2f7ca871a7a92076ac83c8b06d8e2cce6') {throw 'Installer digest mismatch'}
           $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
           $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
           $env:PYTHONHOME=$null
