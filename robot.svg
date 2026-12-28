@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 370" fill="none">
+<defs>
+<radialGradient id="shell" cx=".39" cy=".22" r=".8"><stop stop-color="white"/><stop offset=".58" stop-color="#fafaff"/><stop offset=".82" stop-color="#dedcff"/><stop offset="1" stop-color="#a69df6"/></radialGradient>
+<linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#384367"/><stop offset=".6" stop-color="#141932"/><stop offset="1" stop-color="#080c24"/></linearGradient>
+<radialGradient id="planet" cx=".28" cy=".15" r=".85"><stop stop-color="#baffef"/><stop offset=".55" stop-color="#6fdfd8"/><stop offset="1" stop-color="#7983dc"/></radialGradient>
+<filter id="glow" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="9"/></filter>
+<path id="star" d="M0-18Q2-2 16 0Q2 2 0 18Q-2 2-16 0Q-2-2 0-18"/>
+</defs>
+<g stroke="#a699ff" stroke-width="1.6"><ellipse cx="240" cy="182" rx="225" ry="107" transform="rotate(-21 240 182)"/><ellipse cx="240" cy="182" rx="220" ry="107" transform="rotate(-9 240 182)"/></g>
+<circle cx="61" cy="169" r="15" fill="url(#planet)"/><use href="#star" x="381" y="45" fill="#ffce63"/><use href="#star" transform="translate(50 90) scale(.72)" stroke="#9c87ff" stroke-width="3"/><use href="#star" transform="translate(415 261) scale(.8)" fill="#fff"/><circle cx="127" cy="300" r="6" fill="#9d8aff"/>
+<g transform="rotate(-8 240 178)">
+<rect x="91" y="56" width="298" height="244" rx="135" fill="url(#shell)"/>
+<rect x="130" y="104" width="220" height="141" rx="71" fill="url(#glass)" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+<path id="eyes" d="M193 153v26m94-26v26" stroke="#6bffeb" stroke-width="21" stroke-linecap="round"/>
+<use href="#eyes" filter="url(#glow)" opacity=".55"/>
+<path d="M225 187Q240 204 255 187" stroke="white" stroke-width="6" stroke-linecap="round"/>
+</g></svg>
