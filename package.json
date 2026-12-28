@@ -8,7 +8,7 @@
     "build": "next build --webpack",
     "start": "next start -H 127.0.0.1",
     "seed": "tsx prisma/seed.ts",
-    "test": "tsx --test tests/predictor.test.ts tests/research.test.ts tests/performance.test.ts tests/workbench.test.ts tests/m1.test.ts tests/privacy.test.ts",
+    "test": "tsx --test tests/predictor.test.ts tests/research.test.ts tests/performance.test.ts tests/workbench.test.ts tests/m1.test.ts tests/privacy.test.ts tests/document.test.ts tests/provider.test.ts",
     "check": "next typegen && tsc --noEmit",
     "desktop": "python desktop/Chitti.pyw",
     "robot": "python desktop/Chitti.pyw --robot",
@@ -17,16 +17,21 @@
     "rehearse": "python scripts/rehearse.py",
     "verify": "npm run check && npm test && npm run rehearse",
     "fixture": "python scripts/test-server.py",
+    "test:browser": "python scripts/release-test.py --browser",
     "test:release": "python scripts/release-test.py",
     "test:ui": "node scripts/m1-browser.cjs && python -X utf8 scripts/m1-desktop.py",
     "rollback": "python scripts/rollback.py",
     "benchmark": "node scripts/benchmark.cjs",
-    "setup": "node scripts/setup.cjs && prisma generate && npm run migrate"
+    "setup": "node scripts/setup.cjs && prisma generate && npm run migrate",
+    "lint": "eslint . --max-warnings 0 && python scripts/lint-python.py",
+    "coverage": "node --experimental-test-coverage --test-coverage-include=\"lib/**/*.ts\" --import tsx --test tests/predictor.test.ts tests/research.test.ts tests/performance.test.ts tests/workbench.test.ts tests/m1.test.ts tests/privacy.test.ts tests/document.test.ts tests/provider.test.ts",
+    "hooks:install": "git config --local core.hooksPath .githooks"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "3",
     "@ai-sdk/google": "3",
     "@ai-sdk/openai": "3",
+    "@ai-sdk/react": "3",
     "@prisma/client": "6",
     "@radix-ui/react-dialog": "^1.3.6",
     "@radix-ui/react-label": "^2.1.21",
@@ -49,22 +54,25 @@
     "recharts": "2",
     "tailwind-merge": "^2.6.2",
     "tailwindcss-animate": "^1.0.7",
-    "zod": "4.6.7",
-    "@ai-sdk/react": "3"
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
     "@types/node": "22",
     "@types/pdf-parse": "1",
     "@types/react": "19",
     "@types/react-dom": "19",
     "autoprefixer": "10",
+    "eslint": "10.17.0",
     "playwright-core": "^1.66.1",
     "postcss": "^8.5.23",
     "prettier": "3",
     "prisma": "6",
     "tailwindcss": "3",
     "tsx": "4",
-    "typescript": "5"
+    "typescript": "5",
+    "typescript-eslint": "8.79.0"
   },
   "overrides": {
     "postcss": "^8.5.23",

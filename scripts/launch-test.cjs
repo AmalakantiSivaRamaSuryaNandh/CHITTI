@@ -1,9 +1,15 @@
 const { chromium } = require("playwright-core");
-const origin = "http://127.0.0.1:3274";
+const assert = require("node:assert/strict");
+const { AxeBuilder } = require("@axe-core/playwright");
+const offline = process.argv.includes("--offline");
+const origin = "http://127.0.0.1:" + (offline ? 3276 : 3274);
 (async () => {
   const browser = await chromium.launch({ channel: "msedge", headless: true });
   try {
-    const p = await browser.newPage();
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const p = await context.newPage();
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
     p.setDefaultTimeout(25000);
     p.on("pageerror", (e) => console.log(e.message.slice(0, 140)));
     const goto = async (path) => {
@@ -23,12 +29,67 @@ const origin = "http://127.0.0.1:3274";
         return JSON.stringify(d).includes(f);
       }, pred);
     };
+    const accessibility = async (label) => {
+      const { violations } = await new AxeBuilder({ page: p })
+        .withRules([
+          "button-name",
+          "link-name",
+          "html-has-lang",
+          "document-title",
+          "image-alt",
+          "aria-valid-attr",
+          "aria-valid-attr-value",
+        ])
+        .analyze();
+      assert.deepEqual(
+        violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+        [],
+      );
+      console.log("PASS accessibility smoke", label);
+    };
+    const shared = async (edition) => {
+      await goto("/");
+      await accessibility(edition);
+      await goto("/settings/providers");
+      const box = p.locator("input[name=journal]");
+      assert.equal(await box.isChecked(), false);
+      await p.locator("input[name=localOnly]").check();
+      await button("Save limits and privacy");
+      await p.getByText("Limits and privacy saved").waitFor();
+      await p.reload({ waitUntil: "networkidle" });
+      assert(await p.locator("input[name=localOnly]").isChecked());
+      assert.equal(await box.isChecked(), false);
+      await goto("/chat");
+      await p
+        .getByText("Earlier messages excluded.", { exact: false })
+        .waitFor();
+      await goto("/settings/recovery");
+      await p.getByText("Back up now", { exact: true }).waitFor();
+      const health = await (
+        await p.request.get(origin + "/api/v1/health")
+      ).json();
+      assert.equal(health.database, "connected");
+      await p.setViewportSize({ width: 390, height: 844 });
+      await goto("/");
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await p.setViewportSize({ width: 1280, height: 900 });
+      console.log(
+        "PASS shared privacy, chat, health and mobile layout",
+        edition,
+      );
+    };
     await goto("/");
     if (!p.url().endsWith("/onboarding")) throw Error("Requires empty fixture");
+    await accessibility("onboarding");
     await field("name", "Example");
     await p.locator("label").filter({ hasText: "Personal" }).first().click();
     await button("Get started");
     await p.waitForURL(origin + "/");
+    await shared("Personal");
     await goto("/tasks");
     await field("title", "Smoke test task");
     await button("Add task");
@@ -45,10 +106,16 @@ const origin = "http://127.0.0.1:3274";
     await button("Add expense");
     await check("Lunch fixture");
     console.log("PASS Personal onboarding, tasks, goal and expense");
+    await goto("/personal/journal");
+    await p.locator('label[title="Good"]').click();
+    await field("content", "Sample journal reflection");
+    await button("Save entry");
+    await check("Sample journal reflection");
     await goto("/settings/edition");
     await p.locator("label").filter({ hasText: "Student" }).first().click();
     await button("Save changes");
     await p.waitForURL(origin + "/");
+    await shared("Student");
     await goto("/student/syllabus");
     await field("subject", "Physics");
     await field("topics", "Motion: Velocity");
@@ -70,6 +137,8 @@ const origin = "http://127.0.0.1:3274";
     for (const path of ["predictor", "practice", "material"])
       await goto("/student/" + path);
     console.log("PASS Student edition, syllabus, marks and learning routes");
+    assert.deepEqual(errors, []);
+    if (offline) return;
     const res = await p.request.post(origin + "/api/providers", {
       headers: { "x-chitti": "test" },
       data: {

@@ -1,4 +1,4 @@
-import os,sqlite3,tempfile,json,sys
+import os,sqlite3,tempfile,json
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as folder:

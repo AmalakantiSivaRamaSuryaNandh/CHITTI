@@ -84,6 +84,9 @@ jobs:
             if (!(Test-Path "$dir\runtime\pythonw.exe") -or !(Test-Path "$dir\runtime\node.exe")) {throw 'Missing runtime'}
           }
           Install-ChittiTest
+          foreach ($notice in 'THIRD_PARTY_NOTICES.md','NOTICE','NOTICE.txt','LICENSE') {
+            if (!(Test-Path "$dir/$notice")) { throw "Missing installed notice $notice" }
+          }
           foreach ($record in 'npm.cdx.json','python.json','native.json') {
             if (!(Test-Path "$dir/licenses/inventory/$record")) { throw "Missing inventory $record" }
           }
@@ -113,6 +116,9 @@ jobs:
             if (!(Test-Path "$dir\runtime\pythonw.exe") -or !(Test-Path "$dir\runtime\node.exe")) {throw 'Missing runtime'}
           }
           Install-ChittiTest
+          foreach ($notice in 'THIRD_PARTY_NOTICES.md','NOTICE','NOTICE.txt','LICENSE') {
+            if (!(Test-Path "$dir/$notice")) { throw "Missing installed notice $notice" }
+          }
           foreach ($record in 'npm.cdx.json','python.json','native.json') {
             if (!(Test-Path "$dir/licenses/inventory/$record")) { throw "Missing inventory $record" }
           }

@@ -1,5 +1,5 @@
 """Assemble only the files used by the installed application."""
-import json,shutil,sys,os
+import shutil,sys,os
 from pathlib import Path
 base=Path(__file__).resolve().parents[1]
 src=Path(os.environ.get('CHITTI_BUILD',base)).resolve()
@@ -37,7 +37,7 @@ def runtime():
             if '.debug.' in p.name or '__pycache__' in path.parts:continue
             cp(p,Path('desktop/webengine')/name/path)
     for file in ['node-license.txt','LGPL-3.0.txt','GPL-3.0.txt']:cp(pack/file,'licenses/'+file)
-    for name in ['LICENSE','app/icon.svg','desktop/Chitti.pyw','desktop/chitti.ico','desktop/bundled.py','desktop/workspace.py','scripts/recovery.py','ai/tune.py']:cp(base/name,name)
+    for name in ['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','app/icon.svg','desktop/Chitti.pyw','desktop/chitti.ico','desktop/bundled.py','desktop/workspace.py','scripts/recovery.py','ai/tune.py']:cp(base/name,name)
     cp(base/'windows/ocr.py','ai/ocr.py')
     cp(base/'windows/NOTICE.txt','NOTICE.txt')
     cp(next((base/'prisma/migrations').glob('*/migration.sql')),'schema.sql')

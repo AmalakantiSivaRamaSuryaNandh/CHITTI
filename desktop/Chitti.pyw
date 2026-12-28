@@ -1,5 +1,5 @@
 """CHITTI native Windows companion. Run with Python 3.12 and Qt 6."""
-import sys, os
+import sys
 import json
 import math
 import time
@@ -11,9 +11,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "packages"))
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 sys.path.insert(0,str(HERE/"webengine"))
-from PySide6.QtCore import QSettings, Qt, QTimer, QPoint, QPointF, QRectF, QUrl, QLockFile, QStandardPaths
+from PySide6.QtCore import QSettings, Qt, QTimer, QPointF, QRectF, QUrl, QLockFile, QStandardPaths
 from PySide6.QtGui import (QColor, QPainter, QPainterPath, QPen, QLinearGradient,
-                           QDesktopServices, QCursor, QFont, QIcon)
+                           QDesktopServices, QFont, QIcon)
 from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QVBoxLayout,
     QHBoxLayout, QLineEdit, QCheckBox, QStackedWidget, QTextBrowser, QMenu, QFrame,
     QScrollArea, QComboBox, QSpinBox, QSystemTrayIcon)

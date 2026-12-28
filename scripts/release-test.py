@@ -26,6 +26,9 @@ def verify(port,command):
             subprocess.run(command,check=True,env=env,timeout=300)
         finally:server.terminate()
 if __name__=='__main__':
+    if "--browser" in sys.argv:
+        verify(3276, ["node","scripts/launch-test.cjs","--offline"])
+        sys.exit()
     verify(3274,["node","scripts/launch-test.cjs"])
     verify(3265,["node","scripts/m1-browser.cjs"])
     verify(3275,[sys.executable,"-X","utf8","scripts/m1-desktop.py","--release"])

@@ -1,5 +1,5 @@
 """Runtime for the per-user Windows installer, separate from a source checkout."""
-import os, sqlite3, subprocess, sys, time, socket, http.client, json, secrets
+import os, sqlite3, subprocess, time, socket, http.client, json, secrets
 from pathlib import Path
 from contextlib import closing
 

@@ -1,0 +1,5 @@
+target-version = "py312"
+include = ["*.py","*.pyw"]
+extend-exclude = ["work","ai/vendor","desktop/webengine","desktop/packages","node_modules"]
+[lint]
+select = ["F","E9"]

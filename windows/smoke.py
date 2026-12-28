@@ -1,12 +1,12 @@
 """Run using the installed embedded python.exe, from a disposable test folder."""
 from pathlib import Path
-import os,sys,tempfile,runpy,time,traceback,json,subprocess,shutil
+import os,sys,runpy,traceback,subprocess,shutil
 root=Path(sys.executable).resolve().parents[1]
 if not os.environ.get("CHITTI_TEST_HOME") or "work" not in Path(os.environ["CHITTI_TEST_HOME"]).parts:
     raise RuntimeError("Set a separate test profile inside work")
 assert not shutil.which("node") and not shutil.which("python")
 assert (root/"runtime/node.exe").is_file()
-from PySide6.QtCore import QTimer,QSettings
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication,QMessageBox
 from PySide6.QtTest import QTest
 import workspace,bundled

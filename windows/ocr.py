@@ -2,7 +2,7 @@
 import sys,os,json,base64,subprocess,shutil
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"desktop/webengine"))
-from PySide6.QtCore import QBuffer,QIODevice,QSize
+from PySide6.QtCore import QBuffer,QIODevice
 from PySide6.QtGui import QGuiApplication,QImageReader
 from PySide6.QtPdf import QPdfDocument
 app=QGuiApplication([])
