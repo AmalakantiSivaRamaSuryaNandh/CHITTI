@@ -1,8 +1,14 @@
 # CHITTI for Windows x64
 
-The installer includes a production Next.js server, Node.js 22.23.2, Python 3.12.10, Qt 6.9.3, Prisma's Windows engine and local training libraries. It uses a private loopback port and a per-user database at %LOCALAPPDATA%\CHITTI\Data\chitti.db. This profile is separate from source checkouts. To transfer records, export JSON in the old app and use Restore backup in the new one. Re-enter provider keys after import.
+The installer includes a production Next.js server, Node.js 22.23.2, Python 3.12.10, Qt 6.9.3, Prisma's Windows engine and local training libraries. It uses a private loopback port and a per-user database at %LOCALAPPDATA%\CHITTI Personal\Data\chitti.db or %LOCALAPPDATA%\CHITTI Student\Data\chitti.db. The combined build uses %LOCALAPPDATA%\CHITTI\Data\chitti.db. This profile is separate from source checkouts. To transfer records, export JSON in the old app and use Restore backup in the new one. Re-enter provider keys after import.
 
 Exit via the tray before reinstalling or uninstalling. Windows Settings → Apps removes the program. Records and recovery snapshots remain in the data directory. A local model or remote provider is optional. Ollama, model weights and Tesseract OCR are separate downloads. For optional training, put tokenizer.json and model.safetensors under %LOCALAPPDATA%\CHITTI\Data\models\smol.
+
+## Beta 2 upgrade checks
+
+The Windows workflow runs a clean install and a separate upgrade from each published beta 1 installer. It verifies the old and new SHA-256 digests before installation. The test creates records in an isolated profile, installs the candidate over the same directory and checks the database, saved records, chat cancellation and uninstall. Public downloads remain at beta 1 until a release is published.
+
+Keep migration folders in chronological order and append new steps. The desktop updater uses SQLite user_version as the number of applied files. Run npm run rehearse before packaging. A successful update to schema 2 requires a schema 2 capable app. Keep a pre-upgrade backup and the matching older installer for recovery.
 
 ## Rebuild
 

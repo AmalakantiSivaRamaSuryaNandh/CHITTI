@@ -24,10 +24,14 @@ def prepare():
         if con.execute("PRAGMA quick_check").fetchone()[0]!="ok":
             raise RuntimeError("Database check failed")
         version=con.execute("PRAGMA user_version").fetchone()[0]
-        if version>1: raise RuntimeError("A newer app is needed")
-        if not version:
-            sql=(ROOT/"schema.sql").read_text(encoding="utf-8-sig")
-            con.executescript("BEGIN IMMEDIATE;\n"+sql+"\nPRAGMA user_version=1;COMMIT;")
+        steps=sorted((ROOT/"migrations").glob("*.sql"))
+        if not steps or version>len(steps):
+            raise RuntimeError("Missing migration files or newer database")
+        if version<len(steps):
+            # A version 1 profile already contains the original beta schema.
+            scripts=[step.read_text(encoding="utf-8-sig") for step in steps[version:]]
+            sql="\n".join(scripts)
+            con.executescript(f"BEGIN IMMEDIATE;\n{sql}\nPRAGMA user_version={len(steps)};COMMIT;")
     return db
 
 def start(app):

@@ -42,6 +42,6 @@ if ($Edition -ne 'Combined') {
 }
 & (Join-Path $pack 'compiler\ISCC.exe') @definitions "/S$sign" (Join-Path $PSScriptRoot 'installer.iss')
 if($LASTEXITCODE){throw 'Signing or compilation failed'}
-$exe=Join-Path $pack "signed\$prefix-Setup-1.0.0-beta.1-x64.exe"
+$exe=Join-Path $pack "signed\$prefix-Setup-1.0.0-beta.2-x64.exe"
 Confirm-Installer $exe
 (Get-FileHash $exe).Hash.ToLowerInvariant()+'  '+(Split-Path $exe -Leaf)|Set-Content "$exe.sha256" -Encoding ascii

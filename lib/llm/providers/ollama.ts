@@ -1,5 +1,6 @@
 import type { Message, Config } from "../router";
 export async function* streamChat(messages: Message[], config: Config) {
+  config.signal?.throwIfAborted();
   const r = await fetch(config.endpoint + "/api/chat", {
     method: "POST",
     headers: {
@@ -32,11 +33,13 @@ export async function* streamChat(messages: Message[], config: Config) {
       for (const line of lines) {
         if (!line.trim()) continue;
         const item = JSON.parse(line);
-        if (item.error) throw Error();
+        if (item.error || item.done_reason === "length" ||
+            (item.message?.content != null && typeof item.message.content !== "string"))
+          throw Error("Incomplete or invalid response");
         if (item.message?.content) yield item.message.content as string;
-        if (item.done) return;
+        if (item.done === true) return;
       }
-      if (done) break;
+      if (done) throw Error("Stream ended before completion");
     }
   } finally {
     await reader.cancel();

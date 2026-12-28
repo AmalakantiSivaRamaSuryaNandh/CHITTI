@@ -47,6 +47,44 @@ const origin = "http://127.0.0.1:" + (offline ? 3276 : 3274);
       );
       console.log("PASS accessibility smoke", label);
     };
+    const verifyStop = async (edition) => {
+      let disconnected = false;
+      const fixture = require("node:http").createServer((req, res) => {
+        req.resume();
+        res.once("close", () => { disconnected = true; });
+        res.write('{"message":{"content":"Unfinished fixture"}}\n');
+      });
+      await new Promise((resolve) => fixture.listen(0, "127.0.0.1", resolve));
+      try {
+        const save = await p.request.post(origin + "/api/providers", {
+          headers: { "x-chitti": "test" },
+          data: {
+            action: "save", provider: "OLLAMA", model: "fixture",
+            endpoint: "http://127.0.0.1:" + fixture.address().port,
+            isDefault: true,
+          },
+        });
+        assert(save.ok());
+        await goto("/chat");
+        const prompt = "Please stop this " + edition + " answer";
+        await p.getByLabel("Message", { exact: true }).fill(prompt);
+        await button("Send");
+        await p.getByText("Unfinished fixture", { exact: true }).first().waitFor();
+        await button("Stop");
+        await p.getByText("Stopped.", { exact: false }).waitFor();
+        for (let i = 0; !disconnected && i < 100; i++)
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        assert(disconnected, "Provider stream must close after Stop");
+        await button("Edit and retry");
+        assert.equal(await p.getByLabel("Message", { exact: true }).inputValue(), prompt);
+        const data = await (await p.request.get(origin + "/api/export")).json();
+        assert(!JSON.stringify(data.sessions).includes("Unfinished fixture"));
+        console.log("PASS Stop, upstream cancellation and draft recovery", edition);
+      } finally {
+        fixture.closeAllConnections();
+        fixture.close();
+      }
+    };
     const shared = async (edition) => {
       await goto("/");
       await accessibility(edition);
@@ -63,6 +101,7 @@ const origin = "http://127.0.0.1:" + (offline ? 3276 : 3274);
       await p
         .getByText("Earlier messages excluded.", { exact: false })
         .waitFor();
+      await verifyStop(edition);
       await goto("/settings/recovery");
       await p.getByText("Back up now", { exact: true }).waitFor();
       const health = await (

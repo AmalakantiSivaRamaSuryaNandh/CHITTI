@@ -59,6 +59,8 @@ model ChatSession {
   title     String
   updatedAt DateTime      @updatedAt
   messages  ChatMessage[]
+
+  @@index([updatedAt])
 }
 
 model ChatMessage {
@@ -69,6 +71,8 @@ model ChatMessage {
   session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   role      Role
   content   String
+
+  @@index([sessionId, createdAt])
 }
 
 model Task {
@@ -79,6 +83,8 @@ model Task {
   description String?
   dueDate     DateTime?
   completed   Boolean   @default(false)
+
+  @@index([completed, createdAt])
 }
 
 model Expense {
@@ -89,6 +95,8 @@ model Expense {
   category    String
   description String?
   date        DateTime
+
+  @@index([date])
 }
 
 model Income {
@@ -99,6 +107,8 @@ model Income {
   source      String
   description String?
   date        DateTime
+
+  @@index([date])
 }
 
 model Goal {
@@ -109,6 +119,8 @@ model Goal {
   description String?
   targetDate  DateTime
   progress    Int
+
+  @@index([targetDate])
 }
 
 model JournalEntry {
@@ -118,6 +130,8 @@ model JournalEntry {
   date    DateTime
   content String
   mood    Int
+
+  @@index([date])
 }
 
 model Subject {
@@ -142,6 +156,8 @@ model SyllabusTopic {
   materials Material[]
 
   @@unique([subjectId, chapter, name])
+
+  @@index([subjectId, completed])
 }
 
 model Exam {
@@ -154,6 +170,8 @@ model Exam {
   maxMarks  Float
   weight    Float
   entry     MarksEntry?
+
+  @@index([date])
 }
 
 model MarksEntry {
@@ -163,6 +181,8 @@ model MarksEntry {
   examId        String @unique
   exam          Exam   @relation(fields: [examId], references: [id], onDelete: Cascade)
   marksObtained Float
+
+  @@index([createdAt])
 }
 
 model Material {

@@ -57,6 +57,7 @@ jobs:
       fail-fast: false
       matrix:
         edition: [Personal, Student]
+        scenario: [clean, upgrade]
     env:
       EDITION: ${{ matrix.edition }}
       EXPECTED: ${{ needs.build.outputs[matrix.edition] }}
@@ -69,6 +70,41 @@ jobs:
           name: Windows-installers
           path: ${{ runner.temp }}/installer
       - name: Install verified EXE
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference='Stop'
+          if ('${{ matrix.scenario }}' -eq 'upgrade') {
+            $pinned = @{
+              Personal = '0315d824a0c35438ae0a23e02591777154ad507e7fcf9a7b5dc336b189a1ff50'
+              Student = '7e332ec894f5d397f380b4201023f2708c340a7207f8d06a4ec873fba6bed651'
+            }
+            $file=Join-Path $env:RUNNER_TEMP 'beta1.exe'
+            Invoke-WebRequest "https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases/download/v1.0.0-beta.1-editions/CHITTI-$env:EDITION-Setup-1.0.0-beta.1-x64.exe" -OutFile $file
+            if ((Get-FileHash $file).Hash -ne $pinned[$env:EDITION]) {throw 'Beta installer digest mismatch'}
+          } else {
+            $file=(Get-Item "$env:RUNNER_TEMP/installer/CHITTI-$env:EDITION-Setup-*.exe").FullName
+            if ((Get-FileHash $file).Hash -ne $env:EXPECTED) {throw 'Installer digest mismatch'}
+          }
+          $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          $env:PYTHONHOME=$null
+          $env:PYTHONPATH=$null
+          function Install-ChittiTest {
+            $proc=Start-Process $file -WindowStyle Hidden -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$dir`"") -Wait -PassThru
+            if ($proc.ExitCode -ne 0) {throw "Setup failed $($proc.ExitCode)"}
+            if (!(Test-Path "$dir\runtime\pythonw.exe") -or !(Test-Path "$dir\runtime\node.exe")) {throw 'Missing runtime'}
+          }
+          Install-ChittiTest
+      - name: First launch
+        timeout-minutes: 4
+        run: |
+          $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          $env:PYTHONHOME=$null
+          $env:PYTHONPATH=$null
+          & "$dir\runtime\python.exe" -B -X utf8 windows/verify-install.py
+          if ($LASTEXITCODE -ne 0) {throw 'First run failed'}
+      - name: Upgrade or reinstall verified EXE
         timeout-minutes: 4
         run: |
           $ErrorActionPreference='Stop'
@@ -91,31 +127,6 @@ jobs:
             if (!(Test-Path "$dir/licenses/inventory/$record")) { throw "Missing inventory $record" }
           }
           if ((Get-Content "$dir/edition.txt" -Raw).Trim() -cne $env:EDITION) { throw 'Wrong edition installed' }
-      - name: First launch
-        timeout-minutes: 4
-        run: |
-          $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
-          $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
-          $env:PYTHONHOME=$null
-          $env:PYTHONPATH=$null
-          & "$dir\runtime\python.exe" -B -X utf8 windows/verify-install.py
-          if ($LASTEXITCODE -ne 0) {throw 'First run failed'}
-      - name: Reinstall verified EXE
-        timeout-minutes: 4
-        run: |
-          $ErrorActionPreference='Stop'
-          $file=(Get-Item "$env:RUNNER_TEMP/installer/CHITTI-$env:EDITION-Setup-*.exe").FullName
-          if ((Get-FileHash $file).Hash -ne $env:EXPECTED) {throw 'Installer digest mismatch'}
-          $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
-          $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
-          $env:PYTHONHOME=$null
-          $env:PYTHONPATH=$null
-          function Install-ChittiTest {
-            $proc=Start-Process $file -WindowStyle Hidden -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$dir`"") -Wait -PassThru
-            if ($proc.ExitCode -ne 0) {throw "Setup failed $($proc.ExitCode)"}
-            if (!(Test-Path "$dir\runtime\pythonw.exe") -or !(Test-Path "$dir\runtime\node.exe")) {throw 'Missing runtime'}
-          }
-          Install-ChittiTest
           foreach ($notice in 'THIRD_PARTY_NOTICES.md','NOTICE','NOTICE.txt','LICENSE') {
             if (!(Test-Path "$dir/$notice")) { throw "Missing installed notice $notice" }
           }

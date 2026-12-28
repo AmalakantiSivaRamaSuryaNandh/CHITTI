@@ -1,4 +1,4 @@
-#define AppVersion "1.0.0-beta.1"
+#define AppVersion "1.0.0-beta.2"
 #ifdef Edition
 #define Product "CHITTI " + Edition
 #define Payload "editions"
@@ -21,9 +21,9 @@ AppName={#Product}
 AppPublisher=Amalakanti Siva Rama Surya Nandh
 AppPublisherURL=https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI
 AppVersion={#AppVersion}
-VersionInfoVersion=1.0.0.1
+VersionInfoVersion=1.0.0.2
 VersionInfoProductName=CHITTI
-VersionInfoProductVersion=1.0.0.1
+VersionInfoProductVersion=1.0.0.2
 DefaultDirName={localappdata}\Programs\{#Product}
 DefaultGroupName={#Product}
 PrivilegesRequired=lowest
@@ -43,7 +43,7 @@ OutputDir=..\work\pack\signed
 #else
 OutputDir=..\work\pack
 #endif
-OutputBaseFilename={#Package}-Setup-1.0.0-beta.1-x64
+OutputBaseFilename={#Package}-Setup-1.0.0-beta.2-x64
 Compression=lzma2/fast
 SolidCompression=yes
 WizardStyle=modern

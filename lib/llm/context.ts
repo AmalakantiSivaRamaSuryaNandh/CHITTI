@@ -8,14 +8,22 @@ export async function context(prefs: Privacy, requested?: string) {
   if (!u) throw Error();
   let memory: object = {};
   if (u.edition === "STUDENT" && prefs.study) {
-    const subjects = await db.subject.findMany({ include: { topics: true } });
+    const subjects = await db.subject.findMany({
+      select: { id: true, name: true, _count: { select: { topics: true } } },
+    });
+    const completed = await db.syllabusTopic.groupBy({
+      by: ["subjectId"],
+      where: { completed: true },
+      _count: true,
+    });
+    const totals = new Map(completed.map((row) => [row.subjectId, row._count]));
     memory = {
       subjects: subjects.map((s) => [
         s.name,
-        s.topics.filter((t) => t.completed).length + "/" + s.topics.length,
+        (totals.get(s.id) ?? 0) + "/" + s._count.topics,
         Math.round(
-          (100 * s.topics.filter((t) => t.completed).length) /
-            (s.topics.length || 1),
+          (100 * (totals.get(s.id) ?? 0)) /
+            (s._count.topics || 1),
         ) + "%",
       ]),
       recentMarks: (
