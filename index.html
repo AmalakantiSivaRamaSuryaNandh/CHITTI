@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CHITTI — Personal & Student for Windows</title>
 <meta name="description" content="Choose CHITTI Personal or Student. Download the open-source desktop app, set up your own AI and meet the floating robot.">
-<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><script defer src="site.js"></script>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><script defer src="theme.js"></script><script defer src="site.js"></script>
 </head><body>
 <header><div class="wrap nav"><a class="brand" href="#"><img src="icon.svg" width="36" alt="">CHITTI</a>
 <nav><a href="#editions">Editions</a><a href="#install">Installation</a><a href="#connect">AI setup</a><a href="#faq">FAQ</a></nav>
@@ -28,7 +28,7 @@
 <a class="cta" href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases/download/v1.0.0-beta.1-editions/CHITTI-Student-Setup-1.0.0-beta.1-x64.exe">↓ Download Student</a>
 <a class="hash" href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases/download/v1.0.0-beta.1-editions/CHITTI-Student-Setup-1.0.0-beta.1-x64.exe.sha256">SHA-256</a></div>
 <button class="zoom"><img src="Student.png" alt="Enlarge Student dashboard screenshot"></button></article></div>
-<aside><strong>Unsigned Windows beta</strong> · Windows 10/11 x64. Node.js, Python and Qt included. Smart App Control may block these installers. Keep protections on. If blocked, use the <a href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI#readme">source setup</a> or wait for a signed release.</aside></section>
+<aside><strong>Unsigned Windows beta</strong> · Windows 10/11 x64. Node.js, Python and Qt included. Smart App Control may block these installers. Keep protections on. If blocked, use the <a href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI#readme">source setup</a> or wait for a signed release.<br>SignPath Foundation approval has not been granted. <a href="privacy.html">Privacy policy</a> · <a href="code-signing.html">Code signing policy</a></aside></section>
 <section class="wrap" id="install"><small>02 / QUICK START</small><h2>From download to desktop</h2>
 <div class="row switches"><button class="tab" aria-pressed="true">Personal</button><button class="tab" aria-pressed="false">Student</button></div>
 <div class="guide"><ol><li><strong>Run the installer</strong><p>Open Downloads and double-click <code id="filename">CHITTI-Personal-Setup-1.0.0-beta.1-x64.exe</code>. Setup creates a shortcut and opens the app.</p></li>
@@ -50,7 +50,7 @@
 <details><summary>Can I switch editions?</summary><p>Yes. Settings → Edition switches tools within that installation. It does not move records between the two apps. Use separate installations to keep profiles apart.</p></details>
 <details><summary>Why isn’t chat responding?</summary><p>Check that the app has a default provider, the model name is correct and your connection test succeeds. For local AI, confirm the model appears in <code>ollama list</code>. This website is a guide. Live AI runs through the installed app.</p></details>
 <details><summary>How do I update or uninstall?</summary><p>Export a backup, exit via the tray, then run the matching installer to update. To uninstall, use Windows Settings → Apps. Your local profile remains on disk.</p></details></section>
-</main><footer class="wrap">CHITTI · Built by Amalakanti Siva Rama Surya Nandh · <a href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/issues">Report an issue ↗</a></footer>
+</main><footer class="wrap"><a href="privacy.html">Privacy policy</a> · <a href="code-signing.html">Code signing policy</a><br>CHITTI · Built by Amalakanti Siva Rama Surya Nandh · <a href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/issues">Report an issue ↗</a></footer>
 <div id="helper" hidden><strong>CHITTI guide</strong><p>What would you like to do?</p><a href="#editions">Compare downloads →</a><a href="#install">Install CHITTI →</a><a href="#connect">Connect a model →</a><a href="#faq">Troubleshoot →</a></div>
 <button id="mini" aria-label="Toggle CHITTI guide" aria-expanded="false" aria-controls="helper"><img src="robot.svg" alt=""></button>
 <dialog><button aria-label="Close preview">×</button><img alt="App preview"></dialog>

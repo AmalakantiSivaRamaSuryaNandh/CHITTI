@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code signing policy · CHITTI</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><script defer src="theme.js"></script></head>
+<body><header><div class="wrap nav"><a class="brand" href="./"><img src="icon.svg" alt="" width="36">CHITTI</a><div class="row"><a href="./#editions">Downloads</a><button id="theme" aria-label="Change theme">◐</button></div></div></header>
+<main class="wrap policy"><small>CHITTI / PERSONAL + STUDENT</small><h1>Code signing policy</h1><aside><strong>Current status · Unsigned beta</strong><br>CHITTI is preparing to apply to the SignPath Foundation. No approval or certificate has been issued to this project. Windows may block these EXEs. Keep security protections enabled.</aside>
+<h2>Proposed signing service</h2>
+<p>The intended attribution for future releases signed under the program is “Free code signing provided by <a href="https://about.signpath.io/">SignPath.io</a>, certificate by <a href="https://signpath.org/">SignPath Foundation</a>”. This attribution does not apply to current downloads.</p>
+<h2>Who can approve a release?</h2>
+<p>CHITTI is independently maintained. <a href="https://github.com/AmalakantiSivaRamaSuryaNandh">Amalakanti Siva Rama Surya Nandh</a> holds the following responsibilities.</p>
+<ul><li><strong>Author and committer</strong> — maintains the code and packaging scripts.</li><li><strong>Reviewer</strong> — reviews outside contributions before merging them.</li><li><strong>Release approver</strong> — checks the source revision, workflow results, package identity and checksums before approving each signing request.</li></ul>
+<p>All contributors with repository or signing privileges must use multi-factor authentication. A successful build alone does not authorize signing.</p>
+<h2>Build and verification</h2>
+<p>The <a href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/actions/workflows/build-editions.yml">Windows build workflow</a> builds both editions from a Git revision, records SHA-256 checksums and tests each installer separately. Earlier releases were compiled locally and tested on GitHub. Review the <a href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases">release notes</a> for each published version.</p>
+<p>Only CHITTI’s own installer and uninstaller are candidates for signing. Bundled upstream software retains its own publisher identity. A signed release must be verified after signing and tested before publication.</p>
+<h2>Check your download</h2>
+<p>In PowerShell, replace the filename below with your downloaded file. Compare the hash with the corresponding .sha256 release asset. A matching hash verifies the file against that checksum. It does not establish the publisher’s identity.</p>
+<pre>Get-FileHash .\CHITTI-Setup.exe -Algorithm SHA256
+Get-AuthenticodeSignature .\CHITTI-Setup.exe</pre>
+<p>For a future signed release, check for a valid signature and compare the publisher with the release notes. Stop if a checksum or expected signature fails. Report the filename and version through <a href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/issues">GitHub Issues</a> without sharing personal data.</p>
+<p>Read the <a href="privacy.html">privacy policy</a> for details of data processing and optional providers.</p></main>
+<footer class="wrap"><a href="./">Home</a> · <a href="privacy.html">Privacy policy</a> · <a href="code-signing.html">Code signing policy</a> · <a href="https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI">Source ↗</a></footer></body></html>
