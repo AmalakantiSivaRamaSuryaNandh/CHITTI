@@ -1,0 +1,127 @@
+name: Build and test Windows editions
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, release/build-editions]
+    paths-ignore: ['site/**', '**/*.md']
+permissions:
+  contents: read
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    outputs:
+      Personal: ${{ steps.bundle.outputs.Personal }}
+      Student: ${{ steps.bundle.outputs.Student }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22.23.2'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12.10'
+      - run: npm ci
+      - run: npm run setup
+      - run: npm test
+      - run: npm run build
+        env:
+          CHITTI_STANDALONE: '1'
+      - id: bundle
+        name: Package both editions from source
+        run: ./windows/build-ci.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Windows-installers
+          path: work/pack/CHITTI-*-Setup-*.exe*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+  test:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [Personal, Student]
+    env:
+      EDITION: ${{ matrix.edition }}
+      EXPECTED: ${{ needs.build.outputs[matrix.edition] }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Windows-installers
+          path: ${{ runner.temp }}/installer
+      - name: Install verified EXE
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference='Stop'
+          $file=(Get-Item "$env:RUNNER_TEMP/installer/CHITTI-$env:EDITION-Setup-*.exe").FullName
+          if ((Get-FileHash $file).Hash -ne $env:EXPECTED) {throw 'Installer digest mismatch'}
+          $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          $env:PYTHONHOME=$null
+          $env:PYTHONPATH=$null
+          function Install-ChittiTest {
+            $proc=Start-Process $file -WindowStyle Hidden -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$dir`"") -Wait -PassThru
+            if ($proc.ExitCode -ne 0) {throw "Setup failed $($proc.ExitCode)"}
+            if (!(Test-Path "$dir\runtime\pythonw.exe") -or !(Test-Path "$dir\runtime\node.exe")) {throw 'Missing runtime'}
+          }
+          Install-ChittiTest
+          if ((Get-Content "$dir/edition.txt" -Raw).Trim() -cne $env:EDITION) { throw 'Wrong edition installed' }
+      - name: First launch
+        timeout-minutes: 4
+        run: |
+          $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          $env:PYTHONHOME=$null
+          $env:PYTHONPATH=$null
+          & "$dir\runtime\python.exe" -B -X utf8 windows/verify-install.py
+          if ($LASTEXITCODE -ne 0) {throw 'First run failed'}
+      - name: Reinstall verified EXE
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference='Stop'
+          $file=(Get-Item "$env:RUNNER_TEMP/installer/CHITTI-$env:EDITION-Setup-*.exe").FullName
+          if ((Get-FileHash $file).Hash -ne $env:EXPECTED) {throw 'Installer digest mismatch'}
+          $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          $env:PYTHONHOME=$null
+          $env:PYTHONPATH=$null
+          function Install-ChittiTest {
+            $proc=Start-Process $file -WindowStyle Hidden -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$dir`"") -Wait -PassThru
+            if ($proc.ExitCode -ne 0) {throw "Setup failed $($proc.ExitCode)"}
+            if (!(Test-Path "$dir\runtime\pythonw.exe") -or !(Test-Path "$dir\runtime\node.exe")) {throw 'Missing runtime'}
+          }
+          Install-ChittiTest
+          if ((Get-Content "$dir/edition.txt" -Raw).Trim() -cne $env:EDITION) { throw 'Wrong edition installed' }
+      - name: Verify saved data
+        timeout-minutes: 4
+        run: |
+          $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          $env:PYTHONHOME=$null
+          $env:PYTHONPATH=$null
+          & "$dir\runtime\python.exe" -B -X utf8 windows/verify-install.py --again
+          if ($LASTEXITCODE -ne 0) {throw 'Persistence failed'}
+      - name: Uninstall and check profile
+        timeout-minutes: 4
+        run: |
+          $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          $env:PYTHONHOME=$null
+          $env:PYTHONPATH=$null
+          $uninstaller=Join-Path $dir 'unins000.exe'
+          $proc=Start-Process $uninstaller -WindowStyle Hidden -ArgumentList '/VERYSILENT','/NORESTART','/SUPPRESSMSGBOXES' -Wait -PassThru
+          if ($proc.ExitCode -ne 0 -or (Test-Path "$dir\runtime\node.exe")) {throw 'Uninstall failed'}
+          if (!(Test-Path "$env:RUNNER_TEMP\CHITTI QA Profile\CHITTI ${{ matrix.edition }}\Data\chitti.db")) {throw 'Profile missing after uninstall'}
+          Write-Host 'PASS installer, upgrade, removal and profile preservation'
