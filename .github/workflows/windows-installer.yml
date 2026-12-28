@@ -43,7 +43,8 @@ jobs:
         with:
           name: installer-qa
           path: ${{ runner.temp }}
-      - name: Install, open, verify data, reinstall and uninstall without global runtimes
+      - name: Install verified EXE
+        timeout-minutes: 4
         run: |
           $ErrorActionPreference='Stop'
           $file=Join-Path $env:RUNNER_TEMP 'CHITTI-setup.exe'
@@ -58,11 +59,47 @@ jobs:
             if (!(Test-Path "$dir\runtime\pythonw.exe") -or !(Test-Path "$dir\runtime\node.exe")) {throw 'Missing runtime'}
           }
           Install-ChittiTest
+      - name: First launch
+        timeout-minutes: 4
+        run: |
+          $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          $env:PYTHONHOME=$null
+          $env:PYTHONPATH=$null
           & "$dir\runtime\python.exe" -B -X utf8 windows/verify-install.py
           if ($LASTEXITCODE -ne 0) {throw 'First run failed'}
+      - name: Reinstall verified EXE
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference='Stop'
+          $file=Join-Path $env:RUNNER_TEMP 'CHITTI-setup.exe'
+          if ((Get-FileHash $file).Hash -ne '7ae183f221ae8713ecd0d41bdb18dddda01aa7f4a6841f40a0da592a5eb63094') {throw 'Installer digest mismatch'}
+          $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          $env:PYTHONHOME=$null
+          $env:PYTHONPATH=$null
+          function Install-ChittiTest {
+            $proc=Start-Process $file -WindowStyle Hidden -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$dir`"") -Wait -PassThru
+            if ($proc.ExitCode -ne 0) {throw "Setup failed $($proc.ExitCode)"}
+            if (!(Test-Path "$dir\runtime\pythonw.exe") -or !(Test-Path "$dir\runtime\node.exe")) {throw 'Missing runtime'}
+          }
           Install-ChittiTest
+      - name: Verify saved data
+        timeout-minutes: 4
+        run: |
+          $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          $env:PYTHONHOME=$null
+          $env:PYTHONPATH=$null
           & "$dir\runtime\python.exe" -B -X utf8 windows/verify-install.py --again
           if ($LASTEXITCODE -ne 0) {throw 'Persistence failed'}
+      - name: Uninstall and check profile
+        timeout-minutes: 4
+        run: |
+          $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          $env:PYTHONHOME=$null
+          $env:PYTHONPATH=$null
           $uninstaller=Join-Path $dir 'unins000.exe'
           $proc=Start-Process $uninstaller -WindowStyle Hidden -ArgumentList '/VERYSILENT','/NORESTART','/SUPPRESSMSGBOXES' -Wait -PassThru
           if ($proc.ExitCode -ne 0 -or (Test-Path "$dir\runtime\node.exe")) {throw 'Uninstall failed'}

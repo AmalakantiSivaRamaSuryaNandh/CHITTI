@@ -7,6 +7,9 @@ root=Path(sys.executable).resolve().parents[1]
 assert root.is_relative_to(Path(os.environ["RUNNER_TEMP"]).resolve())
 assert (root/"runtime/node.exe").is_file()
 os.environ["CHITTI_TEST_HOME"]=str(root.parent/"CHITTI QA Profile")
+import faulthandler
+faulthandler.dump_traceback_later(120,exit=True)
+print("Loading packaged Qt",flush=True)
 import bundled,workspace
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication,QMessageBox
@@ -25,6 +28,7 @@ def request(path,data=None,tag="desktop"):
     finally:conn.close()
 def run(view):
     global passed
+    print("Checking local API",flush=True)
     def js(code):
         result=[]
         view.browser.page().runJavaScript(code,result.append)
@@ -64,6 +68,7 @@ def run(view):
     except BaseException:traceback.print_exc()
     finally:QApplication.quit()
 def show(view):
+    print("Opening workspace",flush=True)
     show_native(view)
     QTimer.singleShot(500,lambda:run(view))
 workspace.Workspace.showNormal=show
