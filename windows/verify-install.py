@@ -66,7 +66,7 @@ def run(view):
         print('PASS floating panel',flush=True)
         passed=True
     except BaseException:traceback.print_exc()
-    finally:QApplication.quit()
+    finally:QTimer.singleShot(0,view.robot.exit_action.trigger)
 def show(view):
     print("Opening workspace",flush=True)
     show_native(view)

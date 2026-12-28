@@ -99,7 +99,7 @@ class Robot(QWidget):
         self.tray.setContextMenu(self.menu)
         self.tray.activated.connect(lambda reason:self.show_workspace() if reason==QSystemTrayIcon.Trigger else None)
         self.tray.show()
-        self.menu.addAction("Exit Chitti",QApplication.quit)
+        self.exit_action=self.menu.addAction("Exit Chitti",lambda: QApplication.exit(0))
         area=QApplication.primaryScreen().availableGeometry()
         self.move(area.right()-self.width()-32,area.bottom()-self.height()-36)
         self.frames=QTimer(self)

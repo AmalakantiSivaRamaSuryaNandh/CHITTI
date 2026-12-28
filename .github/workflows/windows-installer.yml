@@ -21,8 +21,8 @@ jobs:
           $ErrorActionPreference='Stop'
           $path=Join-Path $env:RUNNER_TEMP 'CHITTI-setup.exe'
           $headers=@{Authorization="Bearer $env:GH_TOKEN";Accept="application/octet-stream"}
-          Invoke-WebRequest "https://api.github.com/repos/${{ github.repository }}/releases/assets/960194025" -Headers $headers -OutFile $path
-          if ((Get-FileHash $path).Hash -ne '7ae183f221ae8713ecd0d41bdb18dddda01aa7f4a6841f40a0da592a5eb63094') {throw 'Installer digest mismatch'}
+          Invoke-WebRequest "https://api.github.com/repos/${{ github.repository }}/releases/assets/960250118" -Headers $headers -OutFile $path
+          if ((Get-FileHash $path).Hash -ne '2c4627857f302a35df785f2373375325475a765892d2c93bf54fb2ae9e2c5bab') {throw 'Installer digest mismatch'}
       - uses: actions/upload-artifact@v4
         with:
           name: installer-qa
@@ -48,7 +48,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $file=Join-Path $env:RUNNER_TEMP 'CHITTI-setup.exe'
-          if ((Get-FileHash $file).Hash -ne '7ae183f221ae8713ecd0d41bdb18dddda01aa7f4a6841f40a0da592a5eb63094') {throw 'Installer digest mismatch'}
+          if ((Get-FileHash $file).Hash -ne '2c4627857f302a35df785f2373375325475a765892d2c93bf54fb2ae9e2c5bab') {throw 'Installer digest mismatch'}
           $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
           $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
           $env:PYTHONHOME=$null
@@ -73,7 +73,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $file=Join-Path $env:RUNNER_TEMP 'CHITTI-setup.exe'
-          if ((Get-FileHash $file).Hash -ne '7ae183f221ae8713ecd0d41bdb18dddda01aa7f4a6841f40a0da592a5eb63094') {throw 'Installer digest mismatch'}
+          if ((Get-FileHash $file).Hash -ne '2c4627857f302a35df785f2373375325475a765892d2c93bf54fb2ae9e2c5bab') {throw 'Installer digest mismatch'}
           $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
           $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
           $env:PYTHONHOME=$null
