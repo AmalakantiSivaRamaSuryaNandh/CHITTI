@@ -1,5 +1,9 @@
 #define AppVersion "1.0.0-beta.1"
 [Setup]
+#ifdef TrustedBuild
+SignTool=chitti
+SignedUninstaller=yes
+#endif
 AppId=CHITTI.Desktop.PersonalStudent
 AppName=CHITTI
 AppPublisher=Amalakanti Siva Rama Surya Nandh
@@ -20,7 +24,11 @@ DisableFinishedPage=yes
 UsePreviousAppDir=yes
 UninstallDisplayIcon={app}\desktop\chitti.ico
 SetupIconFile=..\desktop\chitti.ico
+#ifdef TrustedBuild
+OutputDir=..\work\pack\signed
+#else
 OutputDir=..\work\pack
+#endif
 OutputBaseFilename=CHITTI-Setup-1.0.0-beta.1-x64
 Compression=lzma2/fast
 SolidCompression=yes

@@ -15,3 +15,17 @@ Use a clean checkout on Windows x64, PowerShell, Node 22, Python 3.12 and Inno S
 5. For tests use a disposable Windows profile. Install silently with /VERYSILENT /NORESTART /DIR pointing to a fresh directory. Set CHITTI_TEST_HOME to an empty folder under work. Use only the Windows system directories on PATH and run the installed runtime/python.exe -B with the absolute path to windows/smoke.py. The smoke test uses the local Edge browser, installed Ollama llama3.2 model and the checkout's Playwright driver. Repeat with --again to verify persistence, then uninstall the test copy. Verify SHA-256 after upload.
 
 The installer is unsigned unless a distributor adds code signing. Never advise users to disable their Windows protections.
+## Trusted Windows release
+
+For a Windows certificate backed by a provider or hardware token, connect it to the Current User personal certificate store. Install the Windows SDK. Keep credentials and keys outside the checkout.
+
+Run these commands from the repository root after staging. Review work/pack/native-signatures.csv for unsigned native modules and verify dependencies with their authors before release. The audit does not sign third-party binaries.
+
+    ./windows/sign.ps1 -AuditOnly
+    ./windows/sign.ps1 -Thumbprint YOUR_CERTIFICATE_THUMBPRINT
+
+The second command uses Inno Setup to sign setup and uninstall with SHA-256 and RFC 3161 timestamping. Only use work/pack/signed after a successful build. The original developer build is unsigned. Check a returned installer independently with the expected signer thumbprint.
+
+    ./windows/sign.ps1 -VerifyFile PATH_TO_EXE -Thumbprint EXPECTED_THUMBPRINT
+
+A hosted signer such as SignPath requires its own provider integration after approval. Use the provider's supported Inno Setup signing process. Verify the setup and installed uninstaller signatures, test with Smart App Control on, repeat the Windows workflow with updated artifact ID and hashes, then publish a separate release and checksum. A valid local chain alone cannot guarantee public trust or acceptance by every device policy.
