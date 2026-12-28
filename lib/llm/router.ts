@@ -1,0 +1,97 @@
+import { reserve } from "../guard";
+import { hostile, support } from "../safety";
+import { audit } from "../recovery";
+import { db } from "../db";
+import { zodSchema } from "ai";
+import type { ZodTypeAny } from "zod";
+import { unseal } from "../secrets";
+import { context } from "./context";
+import type { ProviderConfig } from "@prisma/client";
+import * as openai from "./providers/openai";
+import * as anthropic from "./providers/anthropic";
+import * as gemini from "./providers/gemini";
+import * as ollama from "./providers/ollama";
+export type Message = {
+  role: "system" | "user" | "assistant";
+  content: string;
+};
+export type Config = ProviderConfig & { signal?: AbortSignal; format?: object };
+export async function* streamProvider(
+  messages: Message[],
+  config: ProviderConfig,
+  signal?: AbortSignal,
+  format?: object,
+) {
+  const last = messages.at(-1)?.content || "";
+  const help = support(last);
+  if (help && !format) {
+    yield help;
+    return;
+  }
+  if (hostile(last)) {
+    audit("Suspicious instruction blocked");
+    throw Error("Untrusted instruction");
+  }
+  const timeout = AbortSignal.timeout(
+    reserve(config.provider, config.endpoint),
+  );
+  signal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  const adapter = {
+    OPENAI: openai,
+    CUSTOM: openai,
+    OLLAMA: ollama,
+    GEMINI: gemini,
+    ANTHROPIC: anthropic,
+  }[config.provider];
+  const key = config.apiKey ? unseal(config.apiKey) : null;
+  let tail = "",
+    size = 0;
+  for await (const chunk of adapter.streamChat(messages, {
+    ...config,
+    format,
+    signal,
+    apiKey: key,
+  })) {
+    size += chunk.length;
+    tail += chunk;
+    if (size > 120000 || (key && tail.includes(key)))
+      throw Error("Output rejected");
+    const keep = key ? key.length - 1 : 0;
+    if (tail.length > keep) {
+      yield tail.slice(0, tail.length - keep);
+      tail = tail.slice(tail.length - keep);
+    }
+  }
+  if (tail) yield tail;
+}
+export async function* chat(
+  messages: Message[],
+  options: { extra?: string; signal?: AbortSignal; format?: object } = {},
+): AsyncIterable<string> {
+  const config = await db.providerConfig.findFirst({
+    where: { isDefault: true },
+  });
+  if (!config) throw Error("Choose a default provider");
+  yield* streamProvider(
+    [{ role: "system", content: await context(options.extra) }, ...messages],
+    config,
+    options.signal,
+    options.format,
+  );
+}
+export async function generate(prompt: string, schema: ZodTypeAny) {
+  let output = "";
+  for await (const part of chat([{ role: "user", content: prompt }], {
+    signal: AbortSignal.timeout(300000),
+    format: await zodSchema(schema).jsonSchema,
+  }))
+    output += part;
+  return schema.parse(
+    JSON.parse(
+      output
+        .trim()
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/, ""),
+    ),
+  );
+}

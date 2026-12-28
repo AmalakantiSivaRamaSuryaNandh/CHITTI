@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  :root {
+    --background: 220 30% 97%;
+    --foreground: 225 30% 15%;
+    --card: 0 0% 100%;
+    --primary: 248 69% 56%;
+    --secondary: 247 90% 96%;
+    --secondary-foreground: 247 60% 48%;
+    --muted: 225 23% 95%;
+    --muted-foreground: 220 13% 42%;
+    --border: 222 23% 90%;
+    --destructive: 354 70% 49%;
+    --ring: 248 74% 65%;
+  }
+  .dark {
+    --background: 228 26% 9%;
+    --foreground: 228 30% 94%;
+    --card: 227 23% 13%;
+    --primary: 249 65% 61%;
+    --secondary: 248 32% 23%;
+    --secondary-foreground: 247 100% 85%;
+    --muted: 225 20% 19%;
+    --muted-foreground: 224 16% 70%;
+    --border: 224 17% 23%;
+  }
+  :root,
+  .dark {
+    --primary-foreground: 0 0% 100%;
+    --destructive-foreground: 0 0% 100%;
+    --input: var(--border);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --card-foreground: var(--foreground);
+    --accent: var(--secondary);
+    --accent-foreground: var(--secondary-foreground);
+  }
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground text-sm antialiased;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+  }
+  h1 {
+    @apply text-3xl font-bold tracking-tight;
+  }
+  h2 {
+    @apply text-lg font-semibold tracking-tight;
+  }
+  small {
+    @apply text-sm text-muted-foreground;
+  }
+  svg {
+    @apply shrink-0;
+  }
+  button,
+  a,
+  input {
+    accent-color: hsl(var(--primary));
+  }
+  input,
+  textarea {
+    min-width: 0;
+  }
+}
+@layer components {
+  .stack {
+    @apply grid content-start gap-4 min-w-0;
+  }
+  .row {
+    @apply flex items-center flex-wrap gap-3;
+  }
+  .split {
+    @apply grid gap-5 lg:grid-cols-[minmax(270px,1fr)_minmax(0,2fr)] items-start;
+  }
+  .panel {
+    @apply p-5 sm:p-6 space-y-4 min-w-0;
+  }
+  .rich > * {
+    @apply mb-3;
+  }
+  .rich ul,
+  .rich ol {
+    @apply list-disc pl-6;
+  }
+  .rich pre {
+    @apply overflow-auto p-3 bg-muted rounded-md;
+  }
+  .rich h3 {
+    @apply font-bold;
+  }
+  .rich a {
+    @apply underline;
+  }
+}

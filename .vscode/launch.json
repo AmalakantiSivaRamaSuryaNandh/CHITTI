@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "CHITTI \u2022 Browser (start server)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev",
+      "serverReadyAction": {
+        "pattern": "Local:\\s+(https?://\\S+)",
+        "action": "openExternally"
+      }
+    },
+    {
+      "name": "CHITTI \u2022 Windows + robot",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run desktop"
+    }
+  ]
+}

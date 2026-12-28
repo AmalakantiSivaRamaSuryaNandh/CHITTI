@@ -1,2 +1,110 @@
 # CHITTI
-CHITTI — Collaborative Hybrid Intelligence for Technology &amp; Integration. Open-source personal AI for students, teachers &amp; institutions.
+
+[Open the VS Code setup and M1 recovery guide](docs/M1.md)
+
+**One space to think, plan & learn.**
+
+## What is Chitti?
+
+CHITTI (Collaborative Hybrid Intelligence for Teachers & Institutions) is an open-source AI teacher for daily life and study. Switch between Personal and Student editions while keeping your records on the same computer.
+
+## The problem Chitti solves
+
+A plan can depend on tasks, spending, deadlines and exam results scattered across multiple tools. Chitti brings these records together and supplies relevant context to the model you choose, so you can ask for a realistic plan without retyping everything.
+
+## Features
+
+- Both editions include saved streaming chats, shared tasks, dark and light themes, JSON export and a full reset.
+- Personal includes monthly income and spending charts, goal tracking, a mood journal and context-aware reflection prompts.
+- Student includes manual and PDF syllabus import, topic progress, weighted exams, marks trends, grade prediction, summaries, Q&A, flashcards, quizzes and timed practice with review history.
+
+- [Research Lab](docs/research.md) supports document questions, model comparisons and Markdown reports in both editions.
+
+- [AI Studio](docs/studio.md) includes adapter training, a study agent, semantic search, score forecasts, rubric feedback and English OCR.
+
+- [Research Workbench](docs/workbench.md) adds classifier experiments, API checks, hybrid retrieval, team handoffs, reviews and improvement tracking. Open it from Research Lab.
+
+## Run the beta
+
+This local, single-user beta includes **Personal** and **Student**. Switch in Settings → Profile & edition. Teacher, Institution and Company are planned. There is no hosted account or mobile app. You can use tasks, manual study tracking and personal tools without a model.
+
+### Windows desktop
+
+1. Install [Node.js 22 LTS](https://nodejs.org/) and [Python 3.12](https://www.python.org/downloads/) with Python on PATH. Use a short, writable folder outside synced storage.
+2. [Download the release](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/releases), extract it fully and run **Setup Windows.cmd** once. Setup needs internet and installs npm and Qt dependencies, prepares SQLite and builds the app. This is a source release with setup scripts.
+3. Run **Start CHITTI.cmd**. Click the robot to open its panel, drag it to move it, or open the workspace from the tray. Close the main window to keep the robot running. The local server can remain active after exit.
+
+### Browser and VS Code
+
+Open CHITTI.code-workspace or use a terminal in the extracted folder with Node 22, npm and Python 3.12 available. For browser-only use you can skip Qt.
+
+```sh
+npm ci
+npm run setup
+npm run build
+npm start
+```
+
+Open [CHITTI](http://127.0.0.1:3000). Use only one server on port 3000. For development, use npm run dev instead of building and starting. Before upgrading, back up both editions. See [recovery and testing](docs/M1.md).
+
+## Browser companion
+
+Open [the companion](http://127.0.0.1:3000/companion) in desktop Edge or Chrome and choose **Float Chitti**. Keep the original tab open. The window starts with just the robot. Click More or the robot to show the floating panel. Click the robot or × to collapse it. Small windows scroll within the tools area. Tasks share the web app database. Finish onboarding before using chat. Plan and Ideate prepare editable prompts. The arrow sends the message to your active provider. Replies and the full task list stay inside the floating window. Dictation requires local browser speech support. Windows voice typing is an optional alternative.
+
+The timer and reminder run in memory while the companion is open. The browser supplies the floating window frame.
+
+## Configure a model
+
+1. Open Settings → AI providers → Add.
+2. For Ollama, run Ollama locally with a downloaded chat model. Use `http://localhost:11434`, select **Find installed models** and enter or pick the exact model tag. For offline use, install dependencies and download your model first.
+3. For OpenAI, Anthropic or Gemini, enter your provider API key and an available model ID. For Custom, enter the OpenAI-compatible base URL including its API prefix (usually `/v1`). Use HTTPS for remote services.
+4. Save and test the connection. A test sends a short message and may incur provider charges. Choose **Make default** to enable chat and generation. You can edit the configuration to disable it.
+
+Cloud calls are disabled by the initial $0 estimated allowance. Configure AI usage limits before testing paid services. Local Ollama does not require a paid allowance.
+
+## Data and limitations
+
+This release has no login. Run on loopback only and keep your workspace private. Records live in `prisma/dev.db`. Provider keys use AES-256-GCM with a separate local `.chiti-key` file. Protect both files. Export includes encrypted credentials, excludes the encryption key and may contain private text. Reset deletes both editions and the local key.
+
+Only use trusted providers. Model calls include your name and edition. Personal adds active goals, recent tasks and monthly totals. Finance prompts add category totals and journal reflection sends the past seven days of entries. Student adds subjects, progress and exam details. PDF import sends extracted text to your model. Cloud providers may bill your account. No operator key is required. Scanned PDFs need OCR first. Smaller models may struggle with JSON or long documents.
+
+Use one currency for all transactions. Grade forecasts assume weights total 100% and use unassigned weight as remaining work. The range is a history-based estimate, not a guarantee. Stay on the practice page during a timed attempt. Only submitted scores and weak topics are persisted.
+
+## Next steps
+
+See [ROADMAP.md](ROADMAP.md).
+
+---
+
+## Why Chitti exists
+
+Chitti is built by **Amalakanti Siva Rama Surya Nandh**.
+
+Its story begins in a school classroom.
+
+Back then, projects were everything. The competition for marks was relentless — every assignment felt like a battle for 10 out of 10. Students didn't share resources with each other. Grades were treated as a zero-sum game: a classmate who did well was a classmate who ranked above you. So we all held our notes close, kept our best references to ourselves, and stayed quiet when someone asked for help. That was the culture.
+
+One classmate — a kind, sincere person, strict with herself and generous with others — once asked if she could use my project resources for her own work. I said no. Not out of cruelty, but out of the same selfishness that ran through the whole classroom. I didn't help her.
+
+That moment stayed with me.
+
+Chitti is dedicated to her. If we had been close, "Chitti" is the name I would have called her. We live separate lives now, with our own responsibilities, and we are no longer in touch — but the lesson she taught me without ever meaning to is built into every part of this project:
+
+> **Knowledge is for sharing, not hoarding.**
+> **Learning multiplies when we help each other.**
+
+Chitti is not a friend. Not a companion. It is a **teacher** — the kind of generous, patient, principled helper she always was, and the kind I wasn't when it mattered.
+
+If Chitti helps even one student get the help I once refused to give, it will have been worth building.
+
+— Amalakanti Siva Rama Surya Nandh
+
+---
+
+## License
+
+[Apache License 2.0](LICENSE)
+
+## Author
+
+Amalakanti Siva Rama Surya Nandh

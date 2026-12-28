@@ -1,0 +1,187 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Edition {
+  PERSONAL
+  STUDENT
+}
+
+enum Provider {
+  OLLAMA
+  OPENAI
+  ANTHROPIC
+  GEMINI
+  CUSTOM
+}
+
+enum Role {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum Kind {
+  SUMMARY
+  QA
+  FLASHCARDS
+  QUIZ
+}
+
+model User {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  name    String
+  edition Edition
+}
+
+model ProviderConfig {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  provider  Provider @unique
+  apiKey    String?
+  endpoint  String?
+  model     String
+  isDefault Boolean  @default(false)
+}
+
+model ChatSession {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  title     String
+  updatedAt DateTime      @updatedAt
+  messages  ChatMessage[]
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  sessionId String
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      Role
+  content   String
+}
+
+model Task {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  title       String
+  description String?
+  dueDate     DateTime?
+  completed   Boolean   @default(false)
+}
+
+model Expense {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  amount      Float
+  category    String
+  description String?
+  date        DateTime
+}
+
+model Income {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  amount      Float
+  source      String
+  description String?
+  date        DateTime
+}
+
+model Goal {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  title       String
+  description String?
+  targetDate  DateTime
+  progress    Int
+}
+
+model JournalEntry {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  date    DateTime
+  content String
+  mood    Int
+}
+
+model Subject {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  name      String           @unique
+  topics    SyllabusTopic[]
+  exams     Exam[]
+  materials Material[]
+  results   PracticeResult[]
+}
+
+model SyllabusTopic {
+  id        String     @id @default(cuid())
+  createdAt DateTime   @default(now())
+  subjectId String
+  subject   Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  name      String
+  chapter   String
+  completed Boolean    @default(false)
+  materials Material[]
+
+  @@unique([subjectId, chapter, name])
+}
+
+model Exam {
+  id        String      @id @default(cuid())
+  createdAt DateTime    @default(now())
+  subjectId String
+  subject   Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  name      String
+  date      DateTime
+  maxMarks  Float
+  weight    Float
+  entry     MarksEntry?
+}
+
+model MarksEntry {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  examId        String @unique
+  exam          Exam   @relation(fields: [examId], references: [id], onDelete: Cascade)
+  marksObtained Float
+}
+
+model Material {
+  id        String         @id @default(cuid())
+  createdAt DateTime       @default(now())
+  subjectId String
+  subject   Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  topicId   String?
+  topic     SyllabusTopic? @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  type      Kind
+  content   Json
+}
+
+model PracticeResult {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  subjectId  String
+  subject    Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  difficulty String
+  score      Int
+  weak       Json
+}

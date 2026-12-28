@@ -1,0 +1,81 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "CHITTI - Start app and robot",
+      "type": "shell",
+      "command": "call \".\\Start CHITTI.cmd\"",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": {
+          "executable": "cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "CHITTI - Web server",
+      "type": "npm",
+      "script": "dev",
+      "problemMatcher": []
+    },
+    {
+      "label": "CHITTI - Tests",
+      "type": "npm",
+      "script": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "CHITTI - Float robot",
+      "type": "npm",
+      "script": "robot",
+      "problemMatcher": []
+    },
+    {
+      "label": "CHITTI - Make a local backup",
+      "type": "npm",
+      "script": "backup",
+      "problemMatcher": []
+    },
+    {
+      "label": "CHITTI - Snapshot and deploy database migrations",
+      "type": "npm",
+      "script": "migrate",
+      "problemMatcher": []
+    },
+    {
+      "label": "CHITTI - Check code and rehearse recovery",
+      "type": "npm",
+      "script": "verify",
+      "problemMatcher": []
+    },
+    {
+      "label": "CHITTI - 1. Start isolated test server",
+      "type": "npm",
+      "script": "fixture",
+      "problemMatcher": []
+    },
+    {
+      "label": "CHITTI - 2. Test Edge and Windows",
+      "type": "npm",
+      "script": "test:ui",
+      "problemMatcher": []
+    },
+    {
+      "label": "CHITTI - Measure local startup",
+      "type": "npm",
+      "script": "benchmark",
+      "problemMatcher": []
+    },
+    {
+      "label": "CHITTI - Offline migration recovery",
+      "type": "npm",
+      "script": "rollback",
+      "problemMatcher": []
+    }
+  ]
+}
