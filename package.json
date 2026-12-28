@@ -22,6 +22,7 @@
     "test:ui": "node scripts/m1-browser.cjs && python -X utf8 scripts/m1-desktop.py",
     "rollback": "python scripts/rollback.py",
     "benchmark": "node scripts/benchmark.cjs",
+    "benchmark:editions": "python scripts/release-test.py --benchmark",
     "setup": "node scripts/setup.cjs && prisma generate && npm run migrate",
     "lint": "eslint . --max-warnings 0 && python scripts/lint-python.py",
     "coverage": "node --experimental-test-coverage --test-coverage-include=\"lib/**/*.ts\" --import tsx --test tests/predictor.test.ts tests/research.test.ts tests/performance.test.ts tests/workbench.test.ts tests/m1.test.ts tests/privacy.test.ts tests/document.test.ts tests/provider.test.ts",
