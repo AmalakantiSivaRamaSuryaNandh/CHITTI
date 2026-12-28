@@ -1,6 +1,8 @@
 import { requireUser, active } from "@/lib/edition";
 import { db } from "@/lib/db";
 import ChatUI from "@/components/ChatUI";
+import { settings } from "@/lib/guard";
+import { selectedExtra } from "@/lib/privacy";
 import { randomUUID } from "crypto";
 export default async function Page({
   searchParams,
@@ -9,6 +11,7 @@ export default async function Page({
 }) {
   await requireUser();
   const q = await searchParams;
+  const prefs = settings().privacy;
   const sessions = await db.chatSession.findMany({
     orderBy: { updatedAt: "desc" },
   });
@@ -29,6 +32,8 @@ export default async function Page({
       }))}
       provider={(await active())?.provider}
       extra={q.extra}
+      historyEnabled={prefs.history}
+      blockedExtra={!!q.extra && !selectedExtra(q.extra, prefs)}
       prompt={q.prompt}
     />
   );

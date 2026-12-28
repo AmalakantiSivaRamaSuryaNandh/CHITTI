@@ -1,4 +1,5 @@
-import { reserve } from "../guard";
+import { mask, conversation } from "../privacy";
+import { reserve, settings } from "../guard";
 import { hostile, support } from "../safety";
 import { audit } from "../recovery";
 import { db } from "../db";
@@ -46,7 +47,10 @@ export async function* streamProvider(
   const key = config.apiKey ? unseal(config.apiKey) : null;
   let tail = "",
     size = 0;
-  for await (const chunk of adapter.streamChat(messages, {
+  const outgoing = settings().privacy.redact
+    ? messages.map((m) => ({ ...m, content: mask(m.content) }))
+    : messages;
+  for await (const chunk of adapter.streamChat(outgoing, {
     ...config,
     format,
     signal,
@@ -72,8 +76,12 @@ export async function* chat(
     where: { isDefault: true },
   });
   if (!config) throw Error("Choose a default provider");
+  const prefs = settings().privacy;
   yield* streamProvider(
-    [{ role: "system", content: await context(options.extra) }, ...messages],
+    [
+      { role: "system", content: await context(prefs, options.extra) },
+      ...conversation(messages, prefs),
+    ],
     config,
     options.signal,
     options.format,

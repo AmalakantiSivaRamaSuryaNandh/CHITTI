@@ -16,6 +16,8 @@ export default function ChatUI({
   initial,
   extra,
   prompt,
+  historyEnabled,
+  blockedExtra,
   provider,
 }: {
   session: string;
@@ -23,6 +25,8 @@ export default function ChatUI({
   initial: Message[];
   extra?: string;
   prompt?: string;
+  historyEnabled: boolean;
+  blockedExtra: boolean;
   provider?: string;
 }) {
   const [offline, update] = useState(false);
@@ -60,14 +64,12 @@ export default function ChatUI({
         body: {
           session,
           extra,
-          messages: messages
-            .slice(-1)
-            .map((m) => ({
-              role: m.role,
-              content: m.parts
-                .map((p) => (p.type === "text" ? p.text : ""))
-                .join(""),
-            })),
+          messages: messages.slice(-1).map((m) => ({
+            role: m.role,
+            content: m.parts
+              .map((p) => (p.type === "text" ? p.text : ""))
+              .join(""),
+          })),
         },
       }),
     }),
@@ -122,6 +124,17 @@ export default function ChatUI({
               here for you to edit and send manually.
             </p>
           )}
+        </div>
+        <div className="text-sm text-muted-foreground">
+          {blockedExtra
+            ? "Requested workspace details are off. Only enabled context will be sent. "
+            : ""}
+          {historyEnabled
+            ? "Earlier conversation included. "
+            : "Earlier messages excluded. "}
+          <Link className="underline" href="/settings/providers#privacy">
+            Review AI privacy
+          </Link>
         </div>
         <div className="flex-1 overflow-auto space-y-4">
           {!messages.length && (

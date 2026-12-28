@@ -11,7 +11,7 @@ def verify(port,command):
     with sqlite3.connect(db) as conn:
         for path in sorted((root/'prisma/migrations').glob('*/migration.sql')):
             conn.executescript(path.read_text(encoding="utf8"))
-        if port==3275:
+        if port in (3275,3265):
             conn.execute("INSERT INTO User(id,name,edition) VALUES('m1-fixture','CHITTI acceptance fixture','STUDENT')")
             conn.execute("INSERT INTO ProviderConfig(id,provider,endpoint,model,isDefault) VALUES('fixture','OLLAMA','http://127.0.0.1:11434','llama3.2',1)")
     env=dict(os.environ,CHITTI_KEY_PATH=str(work/'test-key'),DATABASE_URL='file:'+db.as_posix(),CHITTI_PYTHON=sys.executable,NEXT_TELEMETRY_DISABLED='1')
@@ -27,4 +27,5 @@ def verify(port,command):
         finally:server.terminate()
 if __name__=='__main__':
     verify(3274,["node","scripts/launch-test.cjs"])
+    verify(3265,["node","scripts/m1-browser.cjs"])
     verify(3275,[sys.executable,"-X","utf8","scripts/m1-desktop.py","--release"])

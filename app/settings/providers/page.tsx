@@ -11,8 +11,7 @@ export default async function Page() {
     <>
       <h1>AI providers</h1>
       <small>
-        Choose a default to enable AI. Only your chosen provider receives
-        prompts and workspace context. A test sends a short greeting.
+        Choose a default to enable AI. Review optional context under AI usage limits before sharing data. A test sends a short greeting.
       </small>
       <ProviderPicker configs={configs} />
       <Install />
