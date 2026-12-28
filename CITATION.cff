@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite CHITTI when using it in research. Identify the release or commit used."
+type: software
+title: "CHITTI — Collaborative Hybrid Intelligence for Teachers & Institutions"
+authors:
+  - name: "Amalakanti Siva Rama Surya Nandh"
+repository-code: "https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI"
+url: "https://amalakantisivaramasuryanandh.github.io/CHITTI/"
+license: Apache-2.0

@@ -16,8 +16,13 @@ const fs = require("fs");
     await page.goto("http://127.0.0.1:3265/settings/providers");
     page.on("dialog", (d) => d.dismiss());
     await page.getByText("Download model", { exact: true }).click();
-    await page.getByText("Save limits", { exact: true }).click();
-    await page.getByText("Limits saved").waitFor();
+    const journal = page.locator('input[name="journal"]');
+    if (await journal.isChecked()) throw Error("Journal consent should be off");
+    await page.locator('input[name="localOnly"]').check();
+    await page.getByText("Save limits and privacy", { exact: true }).click();
+    await page.getByText("Limits and privacy saved").waitFor();
+    await page.reload({waitUntil:"networkidle"});
+    if (!await page.locator('input[name="localOnly"]').isChecked() || await journal.isChecked()) throw Error("Privacy settings did not persist");
     console.log("PASS limits UI and cancelled download");
     const original = await (
       await page.request.get("http://127.0.0.1:3265/api/export")

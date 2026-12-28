@@ -50,7 +50,7 @@ function Picker({ provider, saved }: { provider: Provider; saved?: Config }) {
     if (
       (action === "default" || (action === "save" && f?.has("default"))) &&
       provider !== "OLLAMA" &&
-      !confirm("Allow this provider to receive prompts and workspace context?")
+      !confirm("Allow this provider to receive prompts, selected documents and any workspace context enabled under AI usage limits?")
     )
       return;
     wait(true);

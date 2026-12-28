@@ -27,6 +27,10 @@ export function proxy(r: NextRequest) {
   )
     return new NextResponse("Local requests only", { status: 403 });
   const res = NextResponse.next();
+  res.headers.set(
+    "Content-Security-Policy",
+    "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'",
+  );
   res.headers.set("X-Frame-Options", "DENY");
   res.headers.set("X-Content-Type-Options", "nosniff");
   res.headers.set("Referrer-Policy", "no-referrer");

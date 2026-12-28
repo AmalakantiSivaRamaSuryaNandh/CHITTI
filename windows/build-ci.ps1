@@ -20,6 +20,9 @@ Copy-Item windows/licenses/*.txt $pack
 python -m pip install --only-binary=:all: --no-deps --no-compile --require-hashes -r windows/qt.lock --target desktop/webengine
 python -m pip install --only-binary=:all: --no-deps --no-compile --require-hashes -r windows/extras.lock --target "$pack\extra"
 python windows/stage.py runtime server --editions
+New-Item -ItemType Directory -Path "$pack/inventory" | Out-Null
+npm sbom --sbom-format=cyclonedx --package-lock-only --omit=dev | Set-Content -Encoding utf8 "$pack/inventory/npm.cdx.json"
+python windows/inventory.py
 foreach ($ed in 'Personal','Student') {
     & "$pack\compiler\ISCC.exe" /Q "/DEdition=$ed" windows/installer.iss
     $exe = Get-Item "$pack\CHITTI-$ed-Setup-1.0.0-beta.1-x64.exe"

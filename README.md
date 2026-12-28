@@ -1,5 +1,13 @@
 # CHITTI
 
+[Improvement tracker](IMPROVEMENTS.md) · [Architecture](ARCHITECTURE.md) · [API](docs/API.md) · [Support](SUPPORT.md) · [Report a security issue](SECURITY.md)
+
+[Contribute](CONTRIBUTING.md) · [Conduct](CODE_OF_CONDUCT.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Brand](TRADEMARK.md) · [Changes](CHANGELOG.md) · [Citation](CITATION.cff)
+
+### Privacy in the updated source
+
+Open **Settings → AI providers → Privacy and AI memory** to choose which records and earlier messages can accompany model requests. These options start off. All providers in the installation use these choices. Review [what gets sent](PRIVACY.md) before connecting an external service. Existing beta installers still use the earlier automatic context behavior.
+
 [Privacy policy](https://amalakantisivaramasuryanandh.github.io/CHITTI/privacy.html) · [Code signing policy](https://amalakantisivaramasuryanandh.github.io/CHITTI/code-signing.html) · [Windows builds and tests](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/actions/workflows/build-editions.yml)
 
 

@@ -8,7 +8,7 @@
     "build": "next build --webpack",
     "start": "next start -H 127.0.0.1",
     "seed": "tsx prisma/seed.ts",
-    "test": "tsx --test tests/predictor.test.ts tests/research.test.ts tests/performance.test.ts tests/workbench.test.ts tests/m1.test.ts",
+    "test": "tsx --test tests/predictor.test.ts tests/research.test.ts tests/performance.test.ts tests/workbench.test.ts tests/m1.test.ts tests/privacy.test.ts",
     "check": "next typegen && tsc --noEmit",
     "desktop": "python desktop/Chitti.pyw",
     "robot": "python desktop/Chitti.pyw --robot",

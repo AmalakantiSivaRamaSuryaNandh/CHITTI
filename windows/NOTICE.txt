@@ -6,5 +6,5 @@ This distribution bundles Node.js, CPython, Prisma and the JavaScript packages l
 PySide6, Shiboken and the Qt libraries are distributed separately as dynamic libraries under LGPLv3 where applicable. You may replace them with compatible versions. Nothing here restricts debugging or reverse engineering for the purpose of modifying these components. See the LGPL and GPL texts in licenses. Matching Qt and PySide sources:
 https://download.qt.io/archive/qt/6.9/6.9.3/single/
 https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.9.3-src/
-Qt WebEngine uses Chromium. View third-party credits in the distribution notices.
+Qt WebEngine uses Chromium. Review applicable Chromium notices and sources at https://doc.qt.io/qt-6.9/qtwebengine-licensing.html. The licenses/inventory directory contains npm lockfile metadata, Python distribution data and native file hashes. These records are not a complete legal review.
 Python licensing is in runtime/LICENSE.txt. NumPy includes its own dependency notices. Hugging Face Tokenizers is Apache 2.0 licensed.

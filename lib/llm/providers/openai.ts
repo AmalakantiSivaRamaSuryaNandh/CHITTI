@@ -4,6 +4,7 @@ import type { Message, Config } from "../router";
 export async function* streamChat(messages: Message[], config: Config) {
   const provider = create({
     apiKey: config.apiKey || "local",
+    fetch: (input, init) => fetch(input, { ...init, redirect: "error" }),
     baseURL: config.endpoint || undefined,
   });
   const result = streamText({
