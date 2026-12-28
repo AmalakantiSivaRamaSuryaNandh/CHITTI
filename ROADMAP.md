@@ -1,5 +1,7 @@
 # CHITTI development roadmap
 
+[See the improvement checklist and verification evidence](IMPROVEMENTS.md).
+
 **One space to think, plan & learn.**
 Amalakanti Siva Rama Surya Nandh · Apache 2.0
 
