@@ -4,7 +4,11 @@ from pathlib import Path
 from contextlib import closing
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = Path(os.environ.get("CHITTI_TEST_HOME") or os.environ["LOCALAPPDATA"])/"CHITTI"/"Data"
+marker=ROOT/"edition.txt"
+EDITION=marker.read_text(encoding="ascii").strip() if marker.is_file() else ""
+if EDITION not in ("Personal","Student",""):raise ValueError("Invalid edition")
+PRODUCT=("CHITTI "+EDITION).strip()
+DATA = Path(os.environ.get("CHITTI_TEST_HOME") or os.environ["LOCALAPPDATA"])/PRODUCT/"Data"
 BUNDLED = (ROOT/"runtime"/"node.exe").is_file()
 PORT = 3000
 if BUNDLED:
@@ -31,7 +35,7 @@ def start(app):
     node=ROOT/"runtime"/"node.exe"
     env={k:v for k,v in os.environ.items() if not k.upper().startswith(("NODE_","NEXT_","PRISMA_","CHITTI_","PYTHON"))}
     ident=secrets.token_hex(16)
-    env.update(PORT=str(PORT),HOSTNAME="127.0.0.1",NEXT_TELEMETRY_DISABLED="1",NODE_ENV="production",
+    env.update(CHITTI_EDITION=EDITION.upper(),PORT=str(PORT),HOSTNAME="127.0.0.1",NEXT_TELEMETRY_DISABLED="1",NODE_ENV="production",
         CHITTI_KEY_PATH=str(DATA/".chiti-key"),DATABASE_URL="file:"+db.as_posix(),
         CHITTI_PYTHON=str(ROOT/"runtime"/"python.exe"),CHITTI_MODELS=str(DATA/"models"/"smol"),
         CHITTI_INSTANCE=ident,PRISMA_QUERY_ENGINE_LIBRARY=str(ROOT/"runtime"/"query_engine-windows.dll.node"))

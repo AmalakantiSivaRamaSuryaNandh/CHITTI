@@ -4,7 +4,7 @@ from pathlib import Path
 base=Path(__file__).resolve().parents[1]
 src=Path(os.environ.get('CHITTI_BUILD',base)).resolve()
 pack=base/'work/pack'
-out=pack/'payload'
+out=pack/('editions' if '--editions' in sys.argv else 'payload')
 def cp(source,target):
     dest=out/target
     dest.parent.mkdir(parents=True,exist_ok=True)

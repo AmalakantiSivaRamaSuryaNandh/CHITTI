@@ -123,7 +123,7 @@ export default async function Welcome() {
           <p className="mt-2 mb-8 text-muted-foreground">
             Let’s set up your workspace.
           </p>
-          <EditionSwitcher />
+          <EditionSwitcher edition={["STUDENT", "PERSONAL"].includes(process.env.CHITTI_EDITION ?? "") ? process.env.CHITTI_EDITION : ""} />
         </div>
       </div>
       <footer className="text-center text-muted-foreground text-xs py-6">

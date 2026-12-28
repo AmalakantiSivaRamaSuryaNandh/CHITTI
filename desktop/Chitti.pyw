@@ -30,7 +30,7 @@ def logo_pixmap():
     QSvgRenderer(str(HERE.parent/"app"/"icon.svg")).render(paint)
     paint.end()
     return image
-from bundled import BUNDLED,URL
+from bundled import BUNDLED,URL,EDITION,PRODUCT
 FLAGS = Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.NoDropShadowWindowHint
 mono = time.monotonic
 
@@ -95,7 +95,7 @@ class Robot(QWidget):
         self.menu.addAction("Open in browser",lambda: QDesktopServices.openUrl(QUrl(URL)))
         self.menu.addSeparator()
         self.tray=QSystemTrayIcon(QApplication.windowIcon(),self)
-        self.tray.setToolTip("CHITTI")
+        self.tray.setToolTip(PRODUCT)
         self.tray.setContextMenu(self.menu)
         self.tray.activated.connect(lambda reason:self.show_workspace() if reason==QSystemTrayIcon.Trigger else None)
         self.tray.show()
@@ -429,7 +429,7 @@ class Panel(QWidget):
         self.refresh_timer.timeout.connect(lambda:self.sync(background=True))
         self.refresh_timer.start(10000)
         QTimer.singleShot(0,self.sync)
-        self.settings=QSettings("CHITI","Companion")
+        self.settings=QSettings("CHITI","Companion"+EDITION)
         self.apply_theme(self.settings.value("theme","system"))
         QApplication.styleHints().colorSchemeChanged.connect(self.system_theme)
 
@@ -608,20 +608,20 @@ if __name__=="__main__":
         set_id = ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID
         set_id.argtypes = [ctypes.c_wchar_p]
         set_id.restype = ctypes.c_long
-        set_id("CHITTI.Companion.Desktop")
+        set_id("CHITTI.Companion.Desktop"+EDITION)
     app=QApplication(sys.argv)
-    app.setApplicationName("Chitti")
-    app.setApplicationDisplayName("CHITTI")
+    app.setApplicationName("Chitti"+EDITION)
+    app.setApplicationDisplayName(PRODUCT)
     icon = QIcon(str(HERE / "chitti.ico"))
     app.setWindowIcon(icon if not icon.isNull() else QIcon(logo_pixmap()))
     app.setQuitOnLastWindowClosed(False)
-    instance="CHITTI-Installed-v1" if BUNDLED else "CHITTI-Workspace-v1"
+    instance="CHITTI-Installed-v1"+EDITION if BUNDLED else "CHITTI-Workspace-v1"
     lock=QLockFile(str(Path(QStandardPaths.writableLocation(QStandardPaths.TempLocation))/(instance+".lock")))
     if lock.tryLock(100):
         if BUNDLED:
             import bundled
             from PySide6.QtWidgets import QMessageBox
-            ctypes.windll.kernel32.CreateMutexW(None,False,"CHITTI.Desktop.Running")
+            ctypes.windll.kernel32.CreateMutexW(None,False,"CHITTI.Desktop.Running"+EDITION)
             try:
                 service=bundled.start(app)
             except Exception:

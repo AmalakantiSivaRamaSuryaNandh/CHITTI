@@ -46,11 +46,13 @@ def run(view):
         if "--again" not in sys.argv:
             wait("Get started")
             QTest.qWait(3000)
-            js("""var el=document.querySelector('input[name=name]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,'QA Student');el.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('input[value=STUDENT]').click()""")
+            if getattr(bundled,"EDITION",""):
+                assert js("document.querySelector('input[name=edition]:checked')?.value")==bundled.EDITION.upper()
+            js("""var el=document.querySelector('input[name=name]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,'QA Student');el.dispatchEvent(new Event('input',{bubbles:true}));if(!document.querySelector('input[name=edition]:checked'))document.querySelector('input[value=STUDENT]').click()""")
             QTest.qWait(400)
             js("document.querySelector('form').requestSubmit()")
-            wait('Syllabus')
-            assert request('/api/export')['user'][0]['edition']=='STUDENT'
+            wait('Finance' if getattr(bundled,"EDITION","")=="Personal" else 'Syllabus')
+            assert request('/api/export')['user'][0]['edition']==(getattr(bundled,"EDITION","").upper() or 'STUDENT')
             print('PASS native onboarding and browser API',flush=True)
             request('/api/companion',{"title":"Verify installed task"})
         view.navigate('/tasks')

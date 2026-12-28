@@ -10,7 +10,7 @@ from PySide6.QtWebEngineCore import QWebEnginePage,QWebEngineProfile
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
 ROOT=Path(__file__).resolve().parent.parent
-from bundled import PORT,URL
+from bundled import PORT,URL,PRODUCT
 
 def online():
     try:
@@ -46,7 +46,7 @@ class Workspace(QMainWindow):
         super().__init__()
         self.robot=robot
         self.setWindowIcon(robot.windowIcon())
-        self.setWindowTitle("CHITTI")
+        self.setWindowTitle(PRODUCT)
         self.resize(1170,810)
         self.setMinimumSize(620,520)
         bar=QToolBar()

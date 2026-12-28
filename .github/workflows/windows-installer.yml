@@ -1,13 +1,23 @@
 name: Verify Windows installer
 on:
   push:
-    branches: [release/windows-beta-1]
+    branches: [release/editions]
     paths: ['windows/**', '.github/workflows/windows-installer.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   fetch:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - edition: Personal
+            asset: 960319902
+            digest: 0315d824a0c35438ae0a23e02591777154ad507e7fcf9a7b5dc336b189a1ff50
+          - edition: Student
+            asset: 960333149
+            digest: 7e332ec894f5d397f380b4201023f2708c340a7207f8d06a4ec873fba6bed651
     runs-on: windows-2022
     timeout-minutes: 10
     steps:
@@ -18,11 +28,11 @@ jobs:
           $ErrorActionPreference='Stop'
           $path=Join-Path $env:RUNNER_TEMP 'CHITTI-setup.exe'
           $headers=@{Authorization="Bearer $env:GH_TOKEN";Accept="application/octet-stream"}
-          Invoke-WebRequest "https://api.github.com/repos/${{ github.repository }}/releases/assets/960250118" -Headers $headers -OutFile $path
-          if ((Get-FileHash $path).Hash -ne '2c4627857f302a35df785f2373375325475a765892d2c93bf54fb2ae9e2c5bab') {throw 'Installer digest mismatch'}
+          Invoke-WebRequest "https://api.github.com/repos/${{ github.repository }}/releases/assets/${{ matrix.asset }}" -Headers $headers -OutFile $path
+          if ((Get-FileHash $path).Hash -ne '${{ matrix.digest }}') {throw 'Installer digest mismatch'}
       - uses: actions/upload-artifact@v4
         with:
-          name: installer-qa
+          name: installer-qa-${{ matrix.edition }}
           path: ${{ runner.temp }}/CHITTI-setup.exe
           retention-days: 1
           compression-level: 0
@@ -30,6 +40,16 @@ jobs:
     needs: fetch
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - edition: Personal
+            asset: 960319902
+            digest: 0315d824a0c35438ae0a23e02591777154ad507e7fcf9a7b5dc336b189a1ff50
+          - edition: Student
+            asset: 960333149
+            digest: 7e332ec894f5d397f380b4201023f2708c340a7207f8d06a4ec873fba6bed651
     runs-on: windows-2022
     timeout-minutes: 15
     steps:
@@ -38,14 +58,14 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: installer-qa
+          name: installer-qa-${{ matrix.edition }}
           path: ${{ runner.temp }}
       - name: Install verified EXE
         timeout-minutes: 4
         run: |
           $ErrorActionPreference='Stop'
           $file=Join-Path $env:RUNNER_TEMP 'CHITTI-setup.exe'
-          if ((Get-FileHash $file).Hash -ne '2c4627857f302a35df785f2373375325475a765892d2c93bf54fb2ae9e2c5bab') {throw 'Installer digest mismatch'}
+          if ((Get-FileHash $file).Hash -ne '${{ matrix.digest }}') {throw 'Installer digest mismatch'}
           $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
           $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
           $env:PYTHONHOME=$null
@@ -70,7 +90,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $file=Join-Path $env:RUNNER_TEMP 'CHITTI-setup.exe'
-          if ((Get-FileHash $file).Hash -ne '2c4627857f302a35df785f2373375325475a765892d2c93bf54fb2ae9e2c5bab') {throw 'Installer digest mismatch'}
+          if ((Get-FileHash $file).Hash -ne '${{ matrix.digest }}') {throw 'Installer digest mismatch'}
           $dir=Join-Path $env:RUNNER_TEMP 'CHITTI Installation Test'
           $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
           $env:PYTHONHOME=$null
@@ -100,5 +120,5 @@ jobs:
           $uninstaller=Join-Path $dir 'unins000.exe'
           $proc=Start-Process $uninstaller -WindowStyle Hidden -ArgumentList '/VERYSILENT','/NORESTART','/SUPPRESSMSGBOXES' -Wait -PassThru
           if ($proc.ExitCode -ne 0 -or (Test-Path "$dir\runtime\node.exe")) {throw 'Uninstall failed'}
-          if (!(Test-Path "$env:RUNNER_TEMP\CHITTI QA Profile\CHITTI\Data\chitti.db")) {throw 'Profile missing after uninstall'}
+          if (!(Test-Path "$env:RUNNER_TEMP\CHITTI QA Profile\CHITTI ${{ matrix.edition }}\Data\chitti.db")) {throw 'Profile missing after uninstall'}
           Write-Host 'PASS installer, upgrade, removal and profile preservation'
