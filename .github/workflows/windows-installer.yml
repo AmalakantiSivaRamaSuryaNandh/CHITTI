@@ -8,9 +8,6 @@ permissions:
   contents: read
 jobs:
   fetch:
-    # Only this isolated job may read the private draft. No checkout or installer execution.
-    permissions:
-      contents: write
     runs-on: windows-2022
     timeout-minutes: 10
     steps:
