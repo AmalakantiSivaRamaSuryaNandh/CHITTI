@@ -32,9 +32,12 @@ export async function POST(req: Request) {
     update: data,
     include: { messages: { orderBy: { createdAt: "desc" }, take: 40 } },
   });
+  const cancelled = new AbortController();
+  const signal = AbortSignal.any([req.signal, cancelled.signal]);
   const encoder = new TextEncoder();
   return new Response(
     new ReadableStream({
+      cancel() { cancelled.abort(); },
       async start(controller) {
         let reply = "";
         try {
@@ -43,11 +46,12 @@ export async function POST(req: Request) {
               role: m.role === "USER" ? "user" : "assistant",
               content: m.content,
             })),
-            { extra, signal: req.signal },
+            { extra, signal },
           )) {
             reply += chunk;
             controller.enqueue(encoder.encode(chunk));
           }
+          signal.throwIfAborted();
           if (!reply.trim()) throw Error();
           await db.chatSession.update({
             where: { id },
@@ -57,14 +61,14 @@ export async function POST(req: Request) {
             },
           });
         } catch {
-          if (!req.signal.aborted)
+          if (!signal.aborted)
             controller.enqueue(
               encoder.encode(
                 "\n\nUnable to finish. Check provider limits, connection and input. Retry or choose another provider in Settings.",
               ),
             );
         } finally {
-          if (!req.signal.aborted) controller.close();
+          if (!signal.aborted) controller.close();
         }
       },
     }),

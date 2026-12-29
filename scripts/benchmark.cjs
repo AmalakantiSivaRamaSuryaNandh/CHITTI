@@ -23,25 +23,37 @@ const os = require("node:os");
     const cdp = await page.context().newCDPSession(page);
     const heap = await cdp.send("Runtime.getHeapUsage");
     const now = performance.now();
+    const session = crypto.randomUUID();
     const response = await page.request.post(origin + "/api/chat", {
       headers: { "x-chitti": "benchmark" },
       data: {
-        session: crypto.randomUUID(),
-        messages: [{ role: "user", content: "Reply with the digit 4." }],
+        session,
+        messages: [{ role: "user", content: "What is 2 plus 2? Answer with a single digit on the first line." }],
       },
       timeout: 130000,
     });
-    if (!response.ok() || !(await response.text()).includes("4"))
-      throw Error("Check Ollama and limits.");
+    const reply = (await response.text()).trim();
+    const localReplyMs = Math.round(performance.now() - now);
+    if (!response.ok()) throw Error("Chat HTTP status " + response.status());
+    const saved = await (await page.request.get(origin + "/api/export")).json();
+    const finished = saved.sessions.find((s) => s.id === session)?.messages
+      .some((m) => m.role === "ASSISTANT" && m.content.trim() === reply);
+    if (!reply || !finished) throw Error("AI reply did not finish and persist");
+    const expectedAnswer = /^4[.!]?$/.test(reply.split(/\r?\n/, 1)[0].trim());
+    const singleDigitOnly = reply === "4";
     console.log({
       cpu: os.cpus()[0].model,
       ramGB: Math.round(os.totalmem() / 2 ** 30),
       edge: b.version(),
       firstPageMs: loadMs,
       idleJSHeapMB: Math.round(heap.usedSize / 2 ** 20),
-      localReplyMs: Math.round(performance.now() - now),
+      edition: data.user[0].edition,
+      localReplyMs,
+      expectedAnswer,
+      singleDigitOnly,
       blockedExternalOrigins: external,
     });
+    if (!expectedAnswer) process.exitCode = 2;
   } finally {
     await b.close();
   }

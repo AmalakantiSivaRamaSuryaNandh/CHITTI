@@ -12,11 +12,11 @@ const model: Config = {
   isDefault: true,
   createdAt: new Date(),
 };
-async function collect() {
+async function collect(signal?: AbortSignal) {
   const parts = [];
   for await (const part of streamChat(
     [{ role: "user", content: "Example" }],
-    model,
+    { ...model, signal },
   ))
     parts.push(part);
   return parts.join("");
@@ -52,4 +52,20 @@ test("provider error frames fail generation", async (t) => {
     async () => new Response('{"error":"model not loaded"}'),
   );
   await assert.rejects(collect());
+});
+
+for (const [name, frame] of [
+  ["interrupted", '{"message":{"content":"partial"}}'],
+  ["token limit", '{"done":true,"done_reason":"length"}'],
+  ["invalid content", '{"message":{"content":42},"done":true}'],
+]) {
+  test("reject "+name+" response", async (t) => {
+    t.mock.method(globalThis, "fetch", async () => new Response(frame));
+    await assert.rejects(collect());
+  });
+}
+test("cancelled request never contacts Ollama", async (t) => {
+  const call = t.mock.method(globalThis, "fetch", async () => new Response());
+  await assert.rejects(collect(AbortSignal.abort()), { name: "AbortError" });
+  assert.equal(call.mock.callCount(), 0);
 });

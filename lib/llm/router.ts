@@ -23,6 +23,7 @@ export async function* streamProvider(
   signal?: AbortSignal,
   format?: object,
 ) {
+  signal?.throwIfAborted();
   const last = messages.at(-1)?.content || "";
   const help = support(last);
   if (help && !format) {
@@ -56,6 +57,7 @@ export async function* streamProvider(
     signal,
     apiKey: key,
   })) {
+    signal.throwIfAborted();
     size += chunk.length;
     tail += chunk;
     if (size > 120000 || (key && tail.includes(key)))
@@ -66,6 +68,7 @@ export async function* streamProvider(
       tail = tail.slice(tail.length - keep);
     }
   }
+  signal.throwIfAborted();
   if (tail) yield tail;
 }
 export async function* chat(
@@ -87,13 +90,14 @@ export async function* chat(
     options.format,
   );
 }
-export async function generate(prompt: string, schema: ZodTypeAny) {
+export async function generate(prompt: string, schema: ZodTypeAny, signal?: AbortSignal) {
   let output = "";
   for await (const part of chat([{ role: "user", content: prompt }], {
-    signal: AbortSignal.timeout(300000),
+    signal: signal ?? AbortSignal.timeout(300000),
     format: await zodSchema(schema).jsonSchema,
   }))
     output += part;
+  signal?.throwIfAborted();
   return schema.parse(
     JSON.parse(
       output

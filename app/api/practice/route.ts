@@ -41,6 +41,7 @@ export async function POST(req: Request) {
         '. Also include a "topic" field in each object copied exactly from this list: ' +
         JSON.stringify(topics),
       schema,
+      req.signal,
     );
     return Response.json(schema.parse(out));
   } catch {

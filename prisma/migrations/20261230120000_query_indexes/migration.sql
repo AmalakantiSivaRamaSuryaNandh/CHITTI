@@ -1,0 +1,10 @@
+CREATE INDEX "ChatMessage_sessionId_createdAt_idx" ON "ChatMessage" ("sessionId", "createdAt");
+CREATE INDEX "ChatSession_updatedAt_idx" ON "ChatSession" ("updatedAt");
+CREATE INDEX "Expense_date_idx" ON "Expense" ("date");
+CREATE INDEX "Income_date_idx" ON "Income" ("date");
+CREATE INDEX "JournalEntry_date_idx" ON "JournalEntry" ("date");
+CREATE INDEX "Task_completed_createdAt_idx" ON "Task" ("completed", "createdAt");
+CREATE INDEX "Goal_targetDate_idx" ON "Goal" ("targetDate");
+CREATE INDEX "Exam_date_idx" ON "Exam" ("date");
+CREATE INDEX "MarksEntry_createdAt_idx" ON "MarksEntry" ("createdAt");
+CREATE INDEX "SyllabusTopic_subjectId_completed_idx" ON "SyllabusTopic" ("subjectId", "completed");

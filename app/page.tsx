@@ -26,20 +26,22 @@ async function personal(): Promise<Tile[]> {
       .amount || 0) -
     ((await db.expense.aggregate({ where, _sum: { amount: true } }))._sum
       .amount || 0);
-  const goals = await db.goal.findMany({
+  const goalCount = await db.goal.count({ where: { progress: { lt: 100 } } });
+  const goal = await db.goal.findFirst({
+    select: { title: true, progress: true },
     where: { progress: { lt: 100 } },
     orderBy: { targetDate: "asc" },
   });
-  const entry = await db.journalEntry.findFirst({ orderBy: { date: "desc" } });
+  const entry = await db.journalEntry.findFirst({ select: { date: true, mood: true }, orderBy: { date: "desc" } });
   return [
     [Wallet, "Finance", "/personal/finance", net.toFixed(2), "Net this month"],
     [
       Target,
       "Goals",
       "/personal/goals",
-      goals.length + " active",
-      goals[0]?.title || "Set a new goal",
-      goals[0]?.progress,
+      goalCount + " active",
+      goal?.title || "Set a new goal",
+      goal?.progress,
     ],
     [
       NotebookPen,
@@ -92,7 +94,9 @@ async function student(): Promise<Tile[]> {
 export default async function Home() {
   const { name, edition } = await requireUser(),
     provider = await active();
-  const tasks = await db.task.findMany({
+  const taskCount = await db.task.count({ where: { completed: false } });
+  const task = await db.task.findFirst({
+    select: { title: true },
     where: { completed: false },
     orderBy: { createdAt: "desc" },
   });
@@ -101,8 +105,8 @@ export default async function Home() {
       ListChecks,
       "Tasks",
       "/tasks",
-      tasks.length + " open",
-      tasks[0]?.title || "All caught up",
+      taskCount + " open",
+      task?.title || "All caught up",
     ],
     ...(await (edition === "PERSONAL" ? personal() : student())),
   ];

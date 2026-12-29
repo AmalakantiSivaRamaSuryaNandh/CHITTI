@@ -44,6 +44,7 @@ export default function ChatUI({
   }, []);
   const router = useRouter(),
     end = useRef<HTMLDivElement>(null);
+  const [stopped, setStopped] = useState(false);
   const [input, setInput] = useState(prompt || "");
   const {
     messages: history,
@@ -73,7 +74,8 @@ export default function ChatUI({
         },
       }),
     }),
-    onFinish: () => {
+    onFinish: ({ isAbort }) => {
+      if (isAbort) setStopped(true);
       router.replace(
         "/chat?id=" +
           session +
@@ -157,8 +159,11 @@ export default function ChatUI({
               </Markdown>
             </div>
           ))}
-          {isLoading && <small>Responding…</small>}
-          {error && <p>Request failed. Check Settings and retry.</p>}
+          {isLoading && <small role="status">Responding…</small>}
+          {stopped && !isLoading && (
+            <p role="status">Stopped. Partial replies are not saved. You can edit and retry your message.</p>
+          )}
+          {error && <p role="alert">Request failed. Check Settings and retry.</p>}
           {!isLoading && messages.some((m) => m.role === "user") && (
             <div className="row">
               <Button
@@ -187,6 +192,7 @@ export default function ChatUI({
               }
               e.preventDefault();
               if (!input.trim() || isLoading) return;
+              setStopped(false);
               void sendMessage({ text: input });
               setInput("");
             }}
@@ -208,7 +214,7 @@ export default function ChatUI({
               }}
             />
             {isLoading ? (
-              <Button type="button" onClick={stop}>
+              <Button type="button" onClick={() => void stop()}>
                 Stop
               </Button>
             ) : (

@@ -1,6 +1,6 @@
 # CHITTI improvement tracker
 
-**69 checked items out of 265 planned slots.** The checklist supplied 255 descriptions. Category 24 reserves ten unspecified items. Checked items reflect repository settings, implementation or documented evidence in this branch. Open items include partial implementations and items still awaiting validation. This count is not a security or commercial readiness score.
+**72 checked items out of 265 planned slots.** The checklist supplied 255 descriptions. Category 24 reserves ten unspecified items. Checked items reflect repository settings, implementation or documented evidence in this branch. Open items include partial implementations and items still awaiting validation. This count is not a security or commercial readiness score.
 
 ## Release priorities
 
@@ -11,7 +11,10 @@
 
 ## Evidence and limits
 
-- [Phase 2 checks](CONTRIBUTING.md#phase-2-checks) include 27 library tests, a targeted accessibility smoke test and [Windows tests for each edition](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/actions/runs/52404057739). The release checks use disposable records. Provider outage tests use simulated failures. Installer signatures and review of third-party redistribution terms are pending.
+- Phase 3 adds 10 indexes and limits dashboard rows and fields. Run npm run rehearse to check four SQLite query plans, migration recovery and repeated desktop startup. The browser tests stop a simulated provider stream in both editions and check saved history. The Windows workflow tests clean installs and upgrades from beta 1 in separate profiles.
+- [Phase 2 coverage](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/actions/runs/52409329406) reports exercised library files only. Each release check uploads a report for 14 days.
+
+- [Phase 2 checks](CONTRIBUTING.md#phase-2-checks) include 27 library tests, a targeted accessibility smoke test and [Windows tests for each edition](https://github.com/AmalakantiSivaRamaSuryaNandh/CHITTI/actions/runs/52409324278). The release checks use disposable records. Provider outage tests use simulated failures. Installer signatures and review of third-party redistribution terms are pending.
 
 - GitHub reported secret scanning, push protection, private reporting and Dependabot security updates enabled. Main requires the GitHub Actions verify check, an up-to-date pull request and resolved conversations. It blocks deletion and force pushes. A second reviewer is not required for this solo project.
 - Six branches were checked before opening this review. Main contained the history of release/edition-build and release/editions (both d38b0ce), release/personal-student-beta-1 (79e5550) and release/windows-beta-1 (ca105be). The gh-pages branch publishes the site. All six were retained.
@@ -111,12 +114,12 @@
 - [ ] Add feature flags
 - [ ] Separate local and hosted configurations
 
-## 7. Database and storage (4/10)
+## 7. Database and storage (5/10)
 
 [Evidence](scripts/rehearse.py)
 
 - [ ] Review schema and relations
-- [ ] Improve indexes
+- [x] Improve indexes
 - [x] Test migration rollback
 - [x] Check database integrity
 - [ ] Review finance precision
@@ -267,11 +270,11 @@
 - [ ] Reduced motion
 - [ ] Multilingual UI
 
-## 18. Performance (0/10)
+## 18. Performance (1/10)
 
 - [ ] Cold start
 - [ ] Idle memory
-- [ ] Database query optimization
+- [x] Database query optimization
 - [ ] Lazy loading
 - [ ] Bundle size
 - [ ] AI latency
@@ -280,7 +283,7 @@
 - [ ] Job limits
 - [ ] Performance regression benchmarks
 
-## 19. Quality assurance (7/12)
+## 19. Quality assurance (8/12)
 
 [Evidence](tests/privacy.test.ts)
 
@@ -294,7 +297,7 @@
 - [x] Installer lifecycle tests
 - [ ] AI evaluation tests
 - [x] Provider outages
-- [ ] Publish coverage
+- [x] Publish coverage
 - [ ] Release acceptance automation
 
 ## 20. DevOps (5/10)

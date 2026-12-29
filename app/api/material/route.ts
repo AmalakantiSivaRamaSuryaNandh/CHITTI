@@ -35,6 +35,7 @@ export async function POST(req: Request) {
         ". Return only valid JSON. Subject, chapter, topic: " +
         JSON.stringify([topic.subject.name, topic.chapter, topic.name]),
       schema,
+      req.signal,
     );
     const content = schema.parse(output);
     return Response.json(

@@ -69,3 +69,43 @@ with tempfile.TemporaryDirectory() as folder:
     print('PASS rotation, corrupt/duplicate rejection, transactional rollback, snapshot restore and failed migration recovery')
     import gc
     gc.collect()
+
+# Exercise the same updater as the installed Windows app, without touching a user profile.
+import sys
+from contextlib import closing
+sys.path.insert(0,str(root/"desktop"))
+import bundled
+with tempfile.TemporaryDirectory() as sandbox:
+    bundled.ROOT=Path(sandbox)
+    bundled.DATA=bundled.ROOT/"Data"
+    steps=bundled.ROOT/"migrations"
+    steps.mkdir()
+    scripts=sorted((root/"prisma/migrations").glob("*/migration.sql"))
+    (steps/"001.sql").write_bytes(scripts[0].read_bytes())
+    profile=bundled.prepare()
+    with closing(sqlite3.connect(profile)) as con:
+        con.execute("INSERT INTO Task(id,title) VALUES('old','Keep this task')")
+        con.commit()
+    (steps/"002.sql").write_text("CREATE TABLE Interrupted(x); INVALID;")
+    try:bundled.prepare()
+    except sqlite3.OperationalError:pass
+    else:raise AssertionError("Broken migration succeeded")
+    with closing(sqlite3.connect(profile)) as con:
+        assert con.execute("PRAGMA user_version").fetchone()==(1,)
+        assert not con.execute("PRAGMA table_info(Interrupted)").fetchall()
+    for n,path in enumerate(scripts[1:],2):
+        (steps/f"{n:03}.sql").write_bytes(path.read_bytes())
+    bundled.prepare()
+    bundled.prepare()
+    with closing(sqlite3.connect(profile)) as con:
+        assert con.execute("SELECT title FROM Task").fetchone()==("Keep this task",)
+        assert con.execute("PRAGMA user_version").fetchone()==(len(scripts),)
+        for query,index in [
+            ("SELECT * FROM ChatMessage WHERE sessionId='s' ORDER BY createdAt DESC LIMIT 40","ChatMessage_sessionId_createdAt_idx"),
+            ("SELECT title FROM Task WHERE completed=0 ORDER BY createdAt DESC LIMIT 1","Task_completed_createdAt_idx"),
+            ("SELECT SUM(amount) FROM Expense WHERE date>=0","Expense_date_idx"),
+            ("SELECT name FROM Exam WHERE date>=0 ORDER BY date LIMIT 3","Exam_date_idx"),
+        ]:
+            plan=str(con.execute("EXPLAIN QUERY PLAN "+query).fetchall())
+            assert index in plan and "TEMP B-TREE" not in plan,plan
+    print("PASS Windows migration failure recovery, upgrade, repeat start and four indexed query plans")

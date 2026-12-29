@@ -27,7 +27,7 @@ Copy-Item "$pack/editions/THIRD_PARTY_NOTICES.md" "$pack/inventory/"
 Copy-Item "$pack/editions/NOTICE.txt" "$pack/inventory/"
 foreach ($ed in 'Personal','Student') {
     & "$pack\compiler\ISCC.exe" /Q "/DEdition=$ed" windows/installer.iss
-    $exe = Get-Item "$pack\CHITTI-$ed-Setup-1.0.0-beta.1-x64.exe"
+    $exe = Get-Item "$pack\CHITTI-$ed-Setup-1.0.0-beta.2-x64.exe"
     $digest = (Get-FileHash $exe.FullName).Hash.ToLowerInvariant()
     "$digest  $($exe.Name)" | Set-Content "$($exe.FullName).sha256" -Encoding ascii
     "$ed=$digest" >> $env:GITHUB_OUTPUT

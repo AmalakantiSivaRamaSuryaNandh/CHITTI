@@ -40,7 +40,8 @@ def runtime():
     for name in ['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','app/icon.svg','desktop/Chitti.pyw','desktop/chitti.ico','desktop/bundled.py','desktop/workspace.py','scripts/recovery.py','ai/tune.py']:cp(base/name,name)
     cp(base/'windows/ocr.py','ai/ocr.py')
     cp(base/'windows/NOTICE.txt','NOTICE.txt')
-    cp(next((base/'prisma/migrations').glob('*/migration.sql')),'schema.sql')
+    for step in sorted((base/'prisma/migrations').glob('*/migration.sql')):
+        cp(step,Path('migrations')/(step.parent.name+'.sql'))
 def server():
     standalone=src/'.next/standalone'
     if not (standalone/'server.js').is_file():raise RuntimeError("Build with CHITTI_STANDALONE=1 first.")

@@ -76,6 +76,14 @@ def run(view):
         data=request('/api/export')
         assert len(data["goals" if personal else "subjects"])==1
         assert len(data["subjects" if personal else "goals"])==0
+        if "--again" in sys.argv:
+            import sqlite3
+            from contextlib import closing
+            with closing(sqlite3.connect(bundled.DATA/"chitti.db")) as db:
+                assert db.execute("PRAGMA user_version").fetchone()[0]==2
+                assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+                assert db.execute("SELECT 1 FROM sqlite_master WHERE name='ChatMessage_sessionId_createdAt_idx'").fetchone()
+            print("PASS profile migration and indexes",flush=True)
         if (root/"licenses/inventory/python.json").exists():
             view.navigate("/settings/providers")
             wait("Privacy and AI memory")
@@ -88,6 +96,44 @@ def run(view):
             view.navigate(path)
             wait(heading)
         print("PASS",edition,"edition routes",flush=True)
+        if "--again" in sys.argv:
+            from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+            from threading import Event, Thread
+            closed=Event()
+            class SlowProvider(BaseHTTPRequestHandler):
+                def do_POST(self):
+                    self.rfile.read(int(self.headers["Content-Length"]))
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(b'{"message":{"content":"Incomplete desktop answer"}}\n')
+                    self.connection.settimeout(15)
+                    try:
+                        if not self.connection.recv(1):closed.set()
+                    except ConnectionResetError:closed.set()
+            with ThreadingHTTPServer(("127.0.0.1",0),SlowProvider) as fixture:
+                Thread(target=fixture.serve_forever,daemon=True).start()
+                try:
+                    request("/api/providers",{"action":"save","provider":"OLLAMA","model":"slow",
+                        "endpoint":f"http://127.0.0.1:{fixture.server_port}","isDefault":True},"test")
+                    view.navigate("/chat")
+                    wait("Earlier messages excluded")
+                    QTest.qWait(1000)
+                    js("""(function(){
+                        const input=document.querySelector('textarea[aria-label="Message"]')
+                        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'Stop this answer')
+                        input.dispatchEvent(new Event('input',{bubbles:true}))
+                    })()""")
+                    QTest.qWait(300)
+                    js("document.querySelector('button[aria-label=Send]').click()")
+                    wait("Incomplete desktop answer")
+                    js("Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Stop').click()")
+                    wait("Stopped.")
+                    assert closed.wait(8),"Provider connection still open"
+                    assert "Incomplete desktop answer" not in json.dumps(request("/api/export")["sessions"])
+                    print("PASS desktop cancellation and history",flush=True)
+                finally:
+                    fixture.shutdown()
+                    request("/api/providers",{"action":"delete","provider":"OLLAMA"},"test")
         view.navigate('/tasks')
         wait('Verify installed task')
         assert len(request('/api/companion'))==1
